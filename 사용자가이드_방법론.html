@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사용자 가이드 제작 방법론</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .section {
+            scroll-margin-top: 80px;
+        }
+        .highlight-box {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+        }
+        code {
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <!-- 고정 헤더 -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">📚 사용자 가이드 제작 방법론</h1>
+                    <p class="text-sm text-gray-600 mt-1">완벽한 가이드 페이지를 만드는 체계적인 방법</p>
+                </div>
+                <button onclick="window.print()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                    🖨️ 인쇄하기
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 목차 사이드바 -->
+    <div class="fixed left-0 top-20 w-64 h-screen overflow-y-auto bg-white shadow-lg p-4 hidden lg:block">
+        <h3 class="font-bold text-gray-900 mb-4">📋 목차</h3>
+        <nav class="space-y-2">
+            <a href="#section1" class="block text-sm text-indigo-600 hover:text-indigo-800">1. 콘텐츠 구조화 알고리즘</a>
+            <a href="#section2" class="block text-sm text-indigo-600 hover:text-indigo-800">2. 정보 아키텍처 설계</a>
+            <a href="#section3" class="block text-sm text-indigo-600 hover:text-indigo-800">3. 섹션별 디자인 패턴</a>
+            <a href="#section4" class="block text-sm text-indigo-600 hover:text-indigo-800">4. React 컴포넌트 구조</a>
+            <a href="#section5" class="block text-sm text-indigo-600 hover:text-indigo-800">5. 시각적 계층 구조</a>
+            <a href="#section6" class="block text-sm text-indigo-600 hover:text-indigo-800">6. PDF 변환 최적화</a>
+            <a href="#section7" class="block text-sm text-indigo-600 hover:text-indigo-800">7. 실전 제작 프로세스</a>
+            <a href="#section8" class="block text-sm text-indigo-600 hover:text-indigo-800">8. 자동화 가능한 부분</a>
+        </nav>
+    </div>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="max-w-5xl mx-auto px-4 py-8 lg:ml-64">
+        <!-- 섹션 1 -->
+        <section id="section1" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">🎯</span>
+                1. 콘텐츠 구조화 알고리즘
+            </h2>
+
+            <div class="bg-indigo-50 border-l-4 border-indigo-600 p-6 rounded mb-6">
+                <h3 class="text-xl font-semibold text-indigo-900 mb-3">알고리즘 흐름</h3>
+                <pre><code>입력: 긴 텍스트 문서 (설명서, 기획서 등)
+출력: 구조화된 섹션별 콘텐츠
+
+알고리즘:
+1. 텍스트를 읽고 주요 주제 추출
+2. 주제별로 그룹화 (클러스터링)
+3. 논리적 순서로 재배열
+4. 계층 구조 생성 (H1, H2, H3)
+5. 각 섹션에 시각적 요소 매핑</code></pre>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-blue-900 mb-4">섹션 우선순위</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center">
+                        <span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 font-bold">1</span>
+                        <div>
+                            <strong>핵심 개념 (What)</strong> - 가장 먼저
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 font-bold">2</span>
+                        <div>
+                            <strong>사용 방법 (How)</strong> - 실용적 정보
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 font-bold">3</span>
+                        <div>
+                            <strong>기능 상세 (Details)</strong> - 심화 내용
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 font-bold">4</span>
+                        <div>
+                            <strong>비교/차별점 (Why)</strong> - 설득 요소
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 font-bold">5</span>
+                        <div>
+                            <strong>활용 사례 (Examples)</strong> - 실제 적용
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 2 -->
+        <section id="section2" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-green-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">🏗️</span>
+                2. 정보 아키텍처 설계
+            </h2>
+
+            <div class="bg-green-50 border-l-4 border-green-600 p-6 rounded mb-6">
+                <h3 class="text-xl font-semibold text-green-900 mb-3">정보 계층 구조</h3>
+                <pre><code>페이지 (Level 0)
+│
+├── 헤더 (Navigation)
+│   ├── 타이틀
+│   └── 액션 버튼
+│
+├── 메인 컨텐츠 (Content)
+│   │
+│   ├── 섹션 1 (Primary Section)
+│   │   ├── 섹션 타이틀 (H2)
+│   │   ├── 서브섹션 (H3)
+│   │   └── 콘텐츠 블록
+│   │
+│   └── 섹션 N
+│
+└── 푸터 (Footer)</code></pre>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                    <h4 class="font-semibold text-purple-900 mb-2">📝 텍스트 블록</h4>
+                    <p class="text-sm text-gray-700">일반 설명용</p>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <h4 class="font-semibold text-blue-900 mb-2">📋 리스트 블록</h4>
+                    <p class="text-sm text-gray-700">항목 나열용</p>
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                    <h4 class="font-semibold text-yellow-900 mb-2">⚠️ 강조 박스</h4>
+                    <p class="text-sm text-gray-700">중요 정보 강조</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <h4 class="font-semibold text-green-900 mb-2">📊 테이블</h4>
+                    <p class="text-sm text-gray-700">비교 데이터</p>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
+                    <h4 class="font-semibold text-indigo-900 mb-2">🔢 단계별 가이드</h4>
+                    <p class="text-sm text-gray-700">프로세스 설명</p>
+                </div>
+                <div class="bg-pink-50 p-4 rounded-lg border border-pink-200">
+                    <h4 class="font-semibold text-pink-900 mb-2">🎴 카드 그리드</h4>
+                    <p class="text-sm text-gray-700">여러 항목 시각화</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 3 -->
+        <section id="section3" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-purple-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">🎨</span>
+                3. 섹션별 디자인 패턴
+            </h2>
+
+            <div class="space-y-6">
+                <div class="border-2 border-blue-300 rounded-lg p-6 bg-blue-50">
+                    <h3 class="text-xl font-semibold text-blue-900 mb-3">패턴 1: 개념 소개 섹션</h3>
+                    <p class="text-gray-700 mb-4">핵심 개념을 명확하게 전달하는 패턴</p>
+                    <div class="bg-white p-4 rounded border border-blue-200">
+                        <div class="flex items-center mb-3">
+                            <span class="text-3xl mr-3">🎯</span>
+                            <h4 class="text-lg font-bold">섹션 제목</h4>
+                        </div>
+                        <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded">
+                            <p class="font-semibold text-indigo-900 mb-2">핵심 메시지 (한 문장)</p>
+                            <ul class="space-y-1 text-indigo-800 text-sm">
+                                <li>• 포인트 1</li>
+                                <li>• 포인트 2</li>
+                                <li>• 포인트 3</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-2 border-green-300 rounded-lg p-6 bg-green-50">
+                    <h3 class="text-xl font-semibold text-green-900 mb-3">패턴 2: 프로세스 설명 섹션</h3>
+                    <p class="text-gray-700 mb-4">단계별 흐름을 시각적으로 표현하는 패턴</p>
+                    <div class="bg-white p-4 rounded border border-green-200">
+                        <div class="space-y-3">
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold mr-3">1</div>
+                                <div>
+                                    <h5 class="font-semibold">첫 번째 단계</h5>
+                                    <p class="text-sm text-gray-600">단계 설명...</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold mr-3">2</div>
+                                <div>
+                                    <h5 class="font-semibold">두 번째 단계</h5>
+                                    <p class="text-sm text-gray-600">단계 설명...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-2 border-purple-300 rounded-lg p-6 bg-purple-50">
+                    <h3 class="text-xl font-semibold text-purple-900 mb-3">패턴 3: 비교 테이블 섹션</h3>
+                    <p class="text-gray-700 mb-4">Before/After 비교 패턴</p>
+                    <div class="bg-white p-4 rounded border border-purple-200 overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-purple-600 text-white">
+                                <tr>
+                                    <th class="py-2 px-3 text-left">구분</th>
+                                    <th class="py-2 px-3 text-left">기존</th>
+                                    <th class="py-2 px-3 text-left">개선</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y">
+                                <tr>
+                                    <td class="py-2 px-3 font-medium">속도</td>
+                                    <td class="py-2 px-3 text-gray-600">느림</td>
+                                    <td class="py-2 px-3 text-purple-600 font-semibold">빠름</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 font-medium">사용성</td>
+                                    <td class="py-2 px-3 text-gray-600">복잡</td>
+                                    <td class="py-2 px-3 text-purple-600 font-semibold">간단</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="border-2 border-orange-300 rounded-lg p-6 bg-orange-50">
+                    <h3 class="text-xl font-semibold text-orange-900 mb-3">패턴 4: 카드 그리드 섹션</h3>
+                    <p class="text-gray-700 mb-4">여러 항목을 시각적으로 나열하는 패턴</p>
+                    <div class="bg-white p-4 rounded border border-orange-200">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-blue-50 p-3 rounded border border-blue-200">
+                                <span class="font-semibold text-blue-900 text-sm">항목 1</span>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded border border-green-200">
+                                <span class="font-semibold text-green-900 text-sm">항목 2</span>
+                            </div>
+                            <div class="bg-purple-50 p-3 rounded border border-purple-200">
+                                <span class="font-semibold text-purple-900 text-sm">항목 3</span>
+                            </div>
+                            <div class="bg-pink-50 p-3 rounded border border-pink-200">
+                                <span class="font-semibold text-pink-900 text-sm">항목 4</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 4 -->
+        <section id="section4" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">⚛️</span>
+                4. React 컴포넌트 구조
+            </h2>
+
+            <div class="bg-gray-100 border-l-4 border-indigo-600 p-6 rounded mb-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-3">기본 컴포넌트 구성</h3>
+                <pre><code>function UserGuide({ onBack }) {
+  // 1. 상태 관리
+  const contentRef = useRef(null);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+
+  // 2. 핸들러 함수
+  const handleDownloadPDF = async () => {
+    // PDF 생성 로직
+  };
+
+  // 3. 렌더링
+  return (
+    &lt;div&gt;
+      &lt;Header /&gt;
+      &lt;main ref={contentRef}&gt;
+        {sections.map(section =&gt; (
+          &lt;Section key={section.id} {...section} /&gt;
+        ))}
+      &lt;/main&gt;
+      &lt;Footer /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+            </div>
+
+            <div class="bg-yellow-50 border border-yellow-300 rounded-lg p-6">
+                <h3 class="text-xl font-semibold text-yellow-900 mb-3">💡 데이터 기반 렌더링</h3>
+                <p class="text-gray-700 mb-3">더 체계적인 방법은 콘텐츠를 데이터로 분리하는 것입니다:</p>
+                <pre><code>const guideContent = {
+  sections: [
+    {
+      id: 'identity',
+      title: '솔루션 정체성',
+      icon: '🎯',
+      type: 'concept',
+      content: { ... }
+    }
+  ]
+};</code></pre>
+            </div>
+        </section>
+
+        <!-- 섹션 5 -->
+        <section id="section5" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-pink-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">🎨</span>
+                5. 시각적 계층 구조
+            </h2>
+
+            <div class="space-y-6">
+                <div class="bg-indigo-50 border-l-4 border-indigo-600 p-6 rounded">
+                    <h3 class="text-xl font-semibold text-indigo-900 mb-4">색상 시스템</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="bg-blue-500 text-white p-4 rounded text-center font-semibold">Blue</div>
+                        <div class="bg-green-500 text-white p-4 rounded text-center font-semibold">Green</div>
+                        <div class="bg-purple-500 text-white p-4 rounded text-center font-semibold">Purple</div>
+                        <div class="bg-orange-500 text-white p-4 rounded text-center font-semibold">Orange</div>
+                    </div>
+                </div>
+
+                <div class="bg-green-50 border-l-4 border-green-600 p-6 rounded">
+                    <h3 class="text-xl font-semibold text-green-900 mb-4">타이포그래피 시스템</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-3xl font-bold text-gray-900">H1: 제목 계층 1</p>
+                            <code class="text-sm text-gray-600">text-3xl font-bold</code>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-indigo-900">H2: 제목 계층 2</p>
+                            <code class="text-sm text-gray-600">text-2xl font-bold</code>
+                        </div>
+                        <div>
+                            <p class="text-xl font-semibold text-gray-900">H3: 제목 계층 3</p>
+                            <code class="text-sm text-gray-600">text-xl font-semibold</code>
+                        </div>
+                        <div>
+                            <p class="text-gray-700">본문 텍스트</p>
+                            <code class="text-sm text-gray-600">text-gray-700</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-purple-50 border-l-4 border-purple-600 p-6 rounded">
+                    <h3 class="text-xl font-semibold text-purple-900 mb-4">간격 시스템</h3>
+                    <div class="space-y-2 text-gray-700">
+                        <p>• 섹션 간격: <code class="bg-gray-200 px-2 py-1 rounded">mb-8</code></p>
+                        <p>• 내부 여백: <code class="bg-gray-200 px-2 py-1 rounded">p-8</code></p>
+                        <p>• 요소 간격: <code class="bg-gray-200 px-2 py-1 rounded">space-y-4</code></p>
+                        <p>• 그리드 간격: <code class="bg-gray-200 px-2 py-1 rounded">gap-4</code></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 6 -->
+        <section id="section6" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-red-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">📄</span>
+                6. PDF 변환 최적화
+            </h2>
+
+            <div class="bg-red-50 border-l-4 border-red-600 p-6 rounded mb-6">
+                <h3 class="text-xl font-semibold text-red-900 mb-3">html2pdf.js 옵션</h3>
+                <pre><code>const pdfOptions = {
+  margin: [10, 10, 10, 10],
+  filename: 'guide.pdf',
+  image: { type: 'jpeg', quality: 0.98 },
+  html2canvas: {
+    scale: 2,
+    useCORS: true,
+    letterRendering: true
+  },
+  jsPDF: {
+    unit: 'mm',
+    format: 'a4',
+    orientation: 'portrait'
+  }
+};</code></pre>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-blue-50 p-4 rounded border border-blue-200">
+                    <h4 class="font-semibold text-blue-900 mb-2">✅ 페이지 나눔 방지</h4>
+                    <code class="text-xs">page-break-inside: avoid</code>
+                </div>
+                <div class="bg-green-50 p-4 rounded border border-green-200">
+                    <h4 class="font-semibold text-green-900 mb-2">✅ 긴 테이블 처리</h4>
+                    <code class="text-xs">tr { break-inside: avoid }</code>
+                </div>
+                <div class="bg-purple-50 p-4 rounded border border-purple-200">
+                    <h4 class="font-semibold text-purple-900 mb-2">✅ 배경색 인쇄</h4>
+                    <code class="text-xs">print-color-adjust: exact</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 7 -->
+        <section id="section7" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-teal-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">🚀</span>
+                7. 실전 제작 프로세스
+            </h2>
+
+            <div class="bg-teal-50 border-l-4 border-teal-600 p-6 rounded">
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <div class="bg-teal-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4 flex-shrink-0">1</div>
+                        <div>
+                            <h4 class="font-semibold text-teal-900 mb-1">콘텐츠 분석</h4>
+                            <p class="text-sm text-gray-700">원본 텍스트 읽기 → 주요 주제 파악 → 목표 독자 정의</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="bg-teal-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4 flex-shrink-0">2</div>
+                        <div>
+                            <h4 class="font-semibold text-teal-900 mb-1">정보 구조화</h4>
+                            <p class="text-sm text-gray-700">섹션 분류 → 계층 구조 설계 → 우선순위 결정</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="bg-teal-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4 flex-shrink-0">3</div>
+                        <div>
+                            <h4 class="font-semibold text-teal-900 mb-1">콘텐츠 타입 매핑</h4>
+                            <p class="text-sm text-gray-700">각 섹션에 적합한 타입 선택 → 시각 요소 추가</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="bg-teal-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4 flex-shrink-0">4</div>
+                        <div>
+                            <h4 class="font-semibold text-teal-900 mb-1">컴포넌트 개발</h4>
+                            <p class="text-sm text-gray-700">섹션별 컴포넌트 작성 → 반응형 레이아웃 → 스타일링</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="bg-teal-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4 flex-shrink-0">5</div>
+                        <div>
+                            <h4 class="font-semibold text-teal-900 mb-1">PDF 기능 통합</h4>
+                            <p class="text-sm text-gray-700">html2pdf.js 설정 → 인쇄 최적화 → 다운로드 기능</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="bg-teal-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4 flex-shrink-0">6</div>
+                        <div>
+                            <h4 class="font-semibold text-teal-900 mb-1">테스트 및 검증</h4>
+                            <p class="text-sm text-gray-700">브라우저 호환성 → PDF 출력 품질 → 사용성 테스트</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 섹션 8 -->
+        <section id="section8" class="section bg-white rounded-xl shadow-lg p-8 mb-8 highlight-box">
+            <h2 class="text-3xl font-bold text-orange-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">🤖</span>
+                8. 자동화 가능한 부분
+            </h2>
+
+            <div class="space-y-4">
+                <div class="bg-orange-50 border border-orange-300 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-orange-900 mb-3">1️⃣ 섹션 자동 추출</h3>
+                    <pre class="text-sm"><code>function extractSections(text) {
+  const titlePattern = /^[0-9]+\.|^[一二三四五]、|^[가나다라]\./gm;
+  const sections = text.split(titlePattern);
+  return sections.map(section => ({
+    title: extractTitle(section),
+    content: extractContent(section),
+    type: inferSectionType(section)
+  }));
+}</code></pre>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-300 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-blue-900 mb-3">2️⃣ 섹션 타입 자동 판별</h3>
+                    <div class="grid grid-cols-2 gap-3 mt-3">
+                        <div class="bg-white p-3 rounded border">
+                            <p class="text-sm"><strong>흐름/단계</strong> → process 🔄</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border">
+                            <p class="text-sm"><strong>비교/vs</strong> → comparison ⚡</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border">
+                            <p class="text-sm"><strong>기능/구조</strong> → feature ⚙️</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border">
+                            <p class="text-sm"><strong>예시/사례</strong> → example 💼</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-green-50 border border-green-300 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-green-900 mb-3">3️⃣ 아이콘 자동 매핑</h3>
+                    <pre class="text-sm"><code>function mapIcon(sectionTitle) {
+  const iconMap = {
+    '가이드': '📚', '방법': '🔄', '기능': '⚙️',
+    '비교': '⚡', '예시': '💼', '요약': '📌'
+  };
+  for (const [keyword, icon] of Object.entries(iconMap)) {
+    if (sectionTitle.includes(keyword)) return icon;
+  }
+  return '📄';
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 핵심 원칙 요약 -->
+        <section class="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl shadow-lg p-8 mb-8 border-2 border-orange-300">
+            <h2 class="text-3xl font-bold text-orange-900 mb-6 flex items-center">
+                <span class="text-4xl mr-3">📌</span>
+                핵심 원칙 요약
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-lg p-6 border-2 border-green-300">
+                    <h3 class="text-xl font-bold text-green-900 mb-4">✅ DO (해야 할 것)</h3>
+                    <ul class="space-y-2 text-gray-700">
+                        <li>✓ 명확한 정보 계층 구조</li>
+                        <li>✓ 일관된 디자인 패턴</li>
+                        <li>✓ 시각적 차별화</li>
+                        <li>✓ 반응형 디자인</li>
+                        <li>✓ PDF 최적화</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-lg p-6 border-2 border-red-300">
+                    <h3 class="text-xl font-bold text-red-900 mb-4">❌ DON'T (피해야 할 것)</h3>
+                    <ul class="space-y-2 text-gray-700">
+                        <li>✗ 너무 많은 색상</li>
+                        <li>✗ 복잡한 레이아웃</li>
+                        <li>✗ 긴 단락</li>
+                        <li>✗ 일관성 없는 간격</li>
+                        <li>✗ 이미지 과다</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-center text-gray-600">
+            <p>AUTOBOOK STUDIO - 사용자 가이드 제작 방법론 v1.0</p>
+            <p class="text-sm mt-2">© 2026 All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top 버튼 -->
+    <button id="scrollToTop"
+            class="fixed bottom-8 right-8 bg-indigo-600 text-white p-4 rounded-full shadow-lg hover:bg-indigo-700 transition opacity-0 pointer-events-none"
+            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        ↑
+    </button>
+
+    <script>
+        // Scroll to Top 버튼 표시/숨김
+        window.addEventListener('scroll', function() {
+            const button = document.getElementById('scrollToTop');
+            if (window.scrollY > 300) {
+                button.classList.remove('opacity-0', 'pointer-events-none');
+                button.classList.add('opacity-100');
+            } else {
+                button.classList.add('opacity-0', 'pointer-events-none');
+                button.classList.remove('opacity-100');
+            }
+        });
+
+        // 부드러운 스크롤
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

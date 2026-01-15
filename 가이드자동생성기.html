@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUTOBOOK STUDIO - 자동 가이드 생성기</title>
+
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- html2pdf 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+        }
+
+        /* 문서 스타일 폰트 크기 */
+        .text-body {
+            font-size: 10pt;
+            line-height: 1.5;
+        }
+
+        /* 계층 구조 폰트 크기 */
+        .text-h1 {
+            font-size: 18pt;
+            line-height: 1.3;
+            font-weight: 700;
+        }
+
+        .text-h2 {
+            font-size: 14pt;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .text-h3 {
+            font-size: 11pt;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .text-main-title {
+            font-size: 24pt;
+            line-height: 1.3;
+            font-weight: 700;
+        }
+
+        /* 계층별 들여쓰기 제거 (인라인 스타일 사용) */
+
+        .section-animated {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-animate {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-delay-1 {
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-delay-2 {
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .hero-delay-3 {
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 인쇄 최적화 */
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .section {
+                page-break-inside: avoid;
+                margin-bottom: 4px;
+            }
+
+            /* 대제목(level 1) 앞에서 페이지 바꿈 */
+            .section[data-level="1"]:not(:first-of-type) {
+                page-break-before: always;
+            }
+
+            body {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+                background: white !important;
+            }
+
+            #guideContent {
+                background: white !important;
+                padding: 0;
+            }
+
+            /* 인쇄 시 폰트 크기 고정 */
+            .text-body {
+                font-size: 10pt !important;
+                line-height: 1.5 !important;
+            }
+
+            .text-h1 {
+                font-size: 18pt !important;
+                line-height: 1.3 !important;
+                font-weight: 700 !important;
+            }
+
+            .text-h2 {
+                font-size: 14pt !important;
+                line-height: 1.4 !important;
+                font-weight: 600 !important;
+            }
+
+            .text-h3 {
+                font-size: 11pt !important;
+                line-height: 1.4 !important;
+                font-weight: 600 !important;
+            }
+
+            .text-main-title {
+                font-size: 24pt !important;
+                line-height: 1.3 !important;
+            }
+
+            /* 섹션 배경색 선명하게 */
+            .section {
+                background: white !important;
+            }
+
+            /* 목차 링크 색상 */
+            a {
+                color: #374151 !important;
+                text-decoration: none !important;
+            }
+
+            /* 헤더/푸터 제거 - 브라우저 기본 헤더/푸터 숨기기 */
+            header, footer {
+                display: none !important;
+            }
+        }
+
+        /* 섹션별 스타일 - 컴팩트 */
+        .section {
+            scroll-margin-top: 80px;
+            margin-bottom: 6px;
+        }
+
+        .section-content {
+            padding: 6px 10px;
+        }
+
+        .section-title {
+            margin-bottom: 4px;
+        }
+
+        /* 가이드 컨텐츠 영역 */
+        #guideContent {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* PDF 생성 최적화 */
+        .section, .section * {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            -webkit-font-smoothing: subpixel-antialiased;
+        }
+
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            overflow-x: auto;
+            font-size: 9pt;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+        }
+
+        /* 리스트 간격 조정 */
+        .compact-list {
+            margin-top: 2px;
+            margin-bottom: 2px;
+        }
+
+        .compact-list li {
+            margin-bottom: 1px;
+        }
+
+        /* 문단 간격 */
+        .compact-paragraph {
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen">
+    <!-- 헤더 -->
+    <header class="bg-amber-50 shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="가이드자동생성기.html">
+                        <img src="로고-오토북 AI 스튜디오.png" alt="AUTOBOOK AI STUDIO" class="h-16 w-auto">
+                    </a>
+                    <p class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 font-semibold text-base italic">텍스트 입력만으로 AI가 아름다운 편집물을 자동 생성!</p>
+                </div>
+                <div class="flex gap-3">
+                    <a
+                        href="가이드자동생성기.html"
+                        class="no-print px-4 py-2 text-sm text-white bg-gradient-to-r from-blue-500 to-cyan-500 shadow-md rounded-lg cursor-default font-semibold"
+                        onclick="return false;"
+                    >
+                        🏠 홈
+                    </a>
+                    <a
+                        href="시작하기.html"
+                        class="no-print px-4 py-2 text-sm text-white bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-md rounded-lg transition font-semibold"
+                    >
+                        🚀 시작하기
+                    </a>
+                    <a
+                        href="샘플보기.html"
+                        target="_blank"
+                        class="no-print px-4 py-2 text-sm text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 border border-purple-600 rounded-lg transition shadow-md font-semibold"
+                    >
+                        👁️ 샘플 보기
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <!-- 히어로 섹션 -->
+        <div class="max-w-4xl mx-auto mb-8 text-center hero-animate">
+            <div class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-2xl shadow-xl p-8 border border-purple-200">
+                <!-- 메인 문구 -->
+                <h2 class="text-4xl font-extrabold mb-4 leading-tight hero-animate">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
+                        AI 편집자가
+                    </span>
+                    <br>
+                    <span class="text-gray-900">
+                        당신의 원고를 책으로 완성합니다.
+                    </span>
+                </h2>
+
+                <!-- 서브 문구 -->
+                <p class="text-xl font-bold text-gray-800 mb-6 leading-relaxed hero-delay-1">
+                    글만 쓰세요.<br>
+                    책은 <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">AUTOBOOK AI STUDIO</span>가 만듭니다.
+                </p>
+
+                <!-- 설명 문구 -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-purple-100 hero-delay-2">
+                    <p class="text-lg font-semibold text-gray-900 mb-3 leading-relaxed">
+                        AUTOBOOK AI STUDIO는<br>
+                        편집을 <span class="text-orange-600">'하는 도구'</span>가 아니라<br>
+                        편집을 <span class="text-indigo-600 font-bold">'판단하는 AI 편집자'</span>입니다.
+                    </p>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        당신의 원고를 분석하고, 목적을 파악하고,<br>
+                        최적의 편집 결정을 내립니다.
+                    </p>
+                </div>
+
+                <!-- CTA 버튼 -->
+                <div class="mt-6 hero-delay-3">
+                    <a
+                        href="시작하기.html"
+                        class="inline-block px-8 py-3 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 text-white text-lg font-bold rounded-full shadow-xl transform hover:scale-105 transition-all duration-300"
+                    >
+                        ✨ 지금 시작하기
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Before & After 섹션 -->
+        <div class="max-w-6xl mx-auto mb-10">
+            <h2 class="text-3xl font-extrabold text-center mb-3 text-gray-900">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-500">Before</span>
+                <span class="mx-3 text-gray-400">→</span>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-emerald-500">After</span>
+            </h2>
+            <p class="text-center text-gray-600 mb-6 text-base">단순한 텍스트가 전문가급 편집물로 변신합니다</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Before (왼쪽) -->
+                <div class="bg-white rounded-xl shadow-xl p-6 border-3 border-orange-200 transform hover:scale-105 transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-orange-600">📝 Before</h3>
+                        <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold">원고 텍스트</span>
+                    </div>
+
+                    <!-- Before 이미지 영역 -->
+                    <div class="bg-gray-50 rounded-xl p-4 border-2 border-dashed border-gray-300 min-h-[320px] flex items-center justify-center">
+                        <div class="text-left w-full">
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="text-gray-800 text-xs font-mono leading-relaxed mb-2">
+                                    A. 가이드북 소개
+                                </p>
+                                <p class="text-gray-600 text-xs font-mono leading-relaxed mb-3">
+                                    AI 환자상담튜터는 의료 전문가들이<br>
+                                    환자 상담 능력을 향상시킬 수 있도록<br>
+                                    설계된 혁신적인 교육 솔루션입니다.
+                                </p>
+                                <p class="text-gray-800 text-xs font-mono leading-relaxed mb-2">
+                                    1. 개요
+                                </p>
+                                <p class="text-gray-600 text-xs font-mono leading-relaxed mb-3">
+                                    본 가이드북은 AI 환자상담튜터의<br>
+                                    모든 기능과 활용 방법을 안내합니다.<br>
+                                    초보자부터 숙련자까지 누구나 쉽게<br>
+                                    따라할 수 있도록 단계별로 구성되었습니다.
+                                </p>
+                                <p class="text-gray-400 text-xs text-center mt-4">
+                                    ... 평범한 텍스트 원고 ...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-center text-gray-500 text-xs mt-3">단순한 텍스트 문서</p>
+                </div>
+
+                <!-- After (오른쪽) -->
+                <div class="bg-white rounded-xl shadow-xl p-6 border-3 border-green-200 transform hover:scale-105 transition-all duration-300">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-green-600">✨ After</h3>
+                        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">AI 편집 결과</span>
+                    </div>
+
+                    <!-- After 이미지 영역 -->
+                    <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-4 border-2 border-purple-200 min-h-[320px] flex items-center justify-center overflow-hidden">
+                        <div class="text-left w-full">
+                            <!-- 샘플 결과물 미리보기 -->
+                            <div class="bg-white rounded-lg shadow-lg p-4">
+                                <h1 class="text-center text-lg font-bold text-gray-900 mb-3 pb-2 border-b-2 border-gray-700">
+                                    💼 AI 환자상담튜터 활용 가이드북
+                                </h1>
+
+                                <div class="bg-indigo-50 rounded-lg p-3 mb-2">
+                                    <h2 class="text-sm font-bold text-indigo-900 flex items-center mb-1">
+                                        <span class="mr-1 text-xs">🎯</span>
+                                        A. 가이드북 소개
+                                    </h2>
+                                    <div class="bg-white rounded p-2 border-l-4 border-indigo-600">
+                                        <p class="text-xs text-gray-700">AI 환자상담튜터는 의료 전문가들이 환자 상담 능력을 향상시킬 수 있도록 설계된 혁신적인 교육 솔루션입니다.</p>
+                                    </div>
+                                </div>
+
+                                <div class="ml-3 bg-blue-50 rounded-lg p-2">
+                                    <h3 class="text-xs font-semibold text-blue-900 flex items-center mb-1">
+                                        <span class="mr-1 text-xs">📋</span>
+                                        1. 개요
+                                    </h3>
+                                    <div class="bg-white rounded p-2 border-l-4 border-blue-500">
+                                        <p class="text-xs text-gray-700">본 가이드북은 AI 환자상담튜터의 모든 기능과 활용 방법을 안내합니다.</p>
+                                    </div>
+                                </div>
+
+                                <p class="text-gray-400 text-xs text-center mt-3">
+                                    ... 전문적인 편집 레이아웃 ...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-center text-green-600 text-xs mt-3 font-semibold">🎨 전문가급 편집물</p>
+                </div>
+            </div>
+
+            <!-- 화살표 및 설명 -->
+            <div class="text-center mt-6">
+                <div class="inline-block bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-6 py-3 rounded-full shadow-lg">
+                    <p class="text-base font-bold">단 몇 초만에 자동 변환!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA 버튼 섹션 -->
+        <div class="max-w-4xl mx-auto mb-10">
+            <div class="bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 rounded-2xl shadow-xl p-8 border-2 border-purple-200">
+                <h2 class="text-3xl font-extrabold text-center mb-3 text-gray-900">
+                    지금 바로 체험해보세요
+                </h2>
+                <p class="text-center text-gray-600 mb-6 text-base">
+                    무료로 원고를 업로드하고 AI 편집의 마법을 경험하세요
+                </p>
+
+                <!-- CTA 버튼 그리드 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- 버튼 1 -->
+                    <a
+                        href="시작하기.html"
+                        class="group relative bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white px-6 py-5 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center"
+                    >
+                        <div class="text-center">
+                            <div class="text-2xl mb-1">📝</div>
+                            <div class="text-lg font-bold">원고 넣어보기</div>
+                            <div class="text-xs opacity-90 mt-1">텍스트를 입력하고 변환하기</div>
+                        </div>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-xl">→</span>
+                        </div>
+                    </a>
+
+                    <!-- 버튼 2 -->
+                    <a
+                        href="시작하기.html"
+                        class="group relative bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-6 py-5 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center"
+                    >
+                        <div class="text-center">
+                            <div class="text-2xl mb-1">📚</div>
+                            <div class="text-lg font-bold">내 글, 책으로 만들어보기</div>
+                            <div class="text-xs opacity-90 mt-1">전문가급 편집물로 변환</div>
+                        </div>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-xl">→</span>
+                        </div>
+                    </a>
+
+                    <!-- 버튼 3 -->
+                    <a
+                        href="시작하기.html"
+                        class="group relative bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-6 py-5 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center"
+                    >
+                        <div class="text-center">
+                            <div class="text-2xl mb-1">⚡</div>
+                            <div class="text-lg font-bold">자동 편집 체험하기</div>
+                            <div class="text-xs opacity-90 mt-1">AI가 자동으로 편집합니다</div>
+                        </div>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-xl">→</span>
+                        </div>
+                    </a>
+
+                    <!-- 버튼 4 -->
+                    <a
+                        href="시작하기.html"
+                        class="group relative bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white px-6 py-5 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center"
+                    >
+                        <div class="text-center">
+                            <div class="text-2xl mb-1">🚀</div>
+                            <div class="text-lg font-bold">AI 편집 시작하기</div>
+                            <div class="text-xs opacity-90 mt-1">지금 바로 시작하세요</div>
+                        </div>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-xl">→</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- 하단 안내 문구 -->
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs">
+                        ✓ 회원가입 불필요 &nbsp;&nbsp;|&nbsp;&nbsp; ✓ 무료 사용 &nbsp;&nbsp;|&nbsp;&nbsp; ✓ 즉시 체험
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="no-print bg-amber-50 border-t border-amber-200 mt-10">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-center">
+            <p class="text-sm text-gray-800 font-semibold mb-2">AUTOBOOK AI STUDIO v2.0 - AI 기반 자동 편집물 생성 솔루션</p>
+            <p class="text-xs text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 mb-4 font-semibold italic">텍스트 입력만으로 AI가 아름다운 편집물을 자동 생성!</p>
+
+            <div class="border-t border-amber-200 pt-4 mt-4">
+                <p class="text-sm text-gray-800 font-semibold mb-2">📞 문의</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-sm text-gray-700">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold">심재우 대표</span>
+                    </div>
+                    <div class="hidden md:block text-amber-300">|</div>
+                    <div class="flex items-center gap-2">
+                        <span>📱</span>
+                        <a href="tel:010-2397-5734" class="hover:text-blue-700 transition font-medium">010-2397-5734</a>
+                    </div>
+                    <div class="hidden md:block text-amber-300">|</div>
+                    <div class="flex items-center gap-2">
+                        <span>✉️</span>
+                        <a href="mailto:jaiwshims@gmail.com" class="hover:text-blue-700 transition font-medium">jaiwshims@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 저작권 -->
+            <div class="mt-4 pt-3 border-t border-amber-200">
+                <p class="text-xs text-gray-600">
+                    © 2026 AUTOBOOK AI STUDIO. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

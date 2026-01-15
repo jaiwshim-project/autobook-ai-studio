@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가이드 생성기 테스트 도구</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .code-output {
+            background: #1e293b;
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            max-height: 400px;
+        }
+        .result-card {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
+    <!-- 헤더 -->
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold text-gray-900">🧪 가이드 생성기 테스트 도구</h1>
+            <p class="text-gray-600 mt-1">텍스트를 입력하고 자동으로 구조화된 가이드 생성 테스트</p>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- 입력 섹션 -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-2xl font-bold text-indigo-900 mb-4 flex items-center">
+                <span class="text-3xl mr-3">📝</span>
+                텍스트 입력
+            </h2>
+
+            <textarea id="inputText"
+                      class="w-full h-64 p-4 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none"
+                      placeholder="여기에 원본 텍스트를 입력하세요...
+
+예시:
+# 제품 소개
+우리의 제품은 AI 기반 솔루션입니다.
+• 빠른 처리
+• 높은 정확도
+
+# 사용 방법
+1단계: 설치하기
+2단계: 설정하기"></textarea>
+
+            <div class="mt-4 flex gap-4">
+                <button onclick="analyzeText()"
+                        class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-semibold">
+                    🔍 텍스트 분석하기
+                </button>
+                <button onclick="generateGuide()"
+                        class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-semibold">
+                    ✨ 가이드 생성하기
+                </button>
+                <button onclick="clearAll()"
+                        class="px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition font-semibold">
+                    🗑️ 초기화
+                </button>
+                <button onclick="loadExample()"
+                        class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-semibold">
+                    📋 예시 로드
+                </button>
+            </div>
+        </div>
+
+        <!-- 결과 섹션 -->
+        <div id="resultsSection" class="space-y-8 hidden">
+            <!-- 콘텐츠 분석 결과 -->
+            <div class="bg-white rounded-xl shadow-lg p-8 result-card">
+                <h2 class="text-2xl font-bold text-blue-900 mb-4 flex items-center">
+                    <span class="text-3xl mr-3">📊</span>
+                    콘텐츠 분석 결과
+                </h2>
+                <div id="statsOutput" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- 추출된 섹션 -->
+            <div class="bg-white rounded-xl shadow-lg p-8 result-card">
+                <h2 class="text-2xl font-bold text-green-900 mb-4 flex items-center">
+                    <span class="text-3xl mr-3">📑</span>
+                    추출된 섹션
+                </h2>
+                <div id="sectionsOutput"></div>
+            </div>
+
+            <!-- 생성된 가이드 설정 -->
+            <div class="bg-white rounded-xl shadow-lg p-8 result-card">
+                <h2 class="text-2xl font-bold text-purple-900 mb-4 flex items-center">
+                    <span class="text-3xl mr-3">⚙️</span>
+                    생성된 가이드 설정 (JSON)
+                </h2>
+                <div class="code-output" id="configOutput"></div>
+                <button onclick="downloadConfig()"
+                        class="mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                    💾 설정 다운로드 (JSON)
+                </button>
+            </div>
+
+            <!-- 미리보기 -->
+            <div class="bg-white rounded-xl shadow-lg p-8 result-card">
+                <h2 class="text-2xl font-bold text-orange-900 mb-4 flex items-center">
+                    <span class="text-3xl mr-3">👁️</span>
+                    가이드 미리보기
+                </h2>
+                <div id="previewOutput" class="border-2 border-gray-200 rounded-lg p-6"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-center text-gray-600">
+            <p>AUTOBOOK STUDIO - 가이드 생성기 테스트 도구 v1.0</p>
+        </div>
+    </footer>
+
+    <script>
+        // 가이드 생성기 유틸리티 함수들
+        let currentConfig = null;
+
+        // 섹션 추출
+        function extractSections(text) {
+            const sectionPattern = /^#{1,2}\s+(.+)$|^[0-9]+\.\s+(.+)$|^【(.+)】$/gm;
+            const sections = [];
+            let currentSection = null;
+            const lines = text.split('\n');
+
+            lines.forEach(line => {
+                const match = line.match(sectionPattern);
+                if (match) {
+                    if (currentSection) {
+                        sections.push(currentSection);
+                    }
+                    currentSection = {
+                        title: match[1] || match[2] || match[3],
+                        content: [],
+                        type: inferSectionType(line)
+                    };
+                } else if (currentSection && line.trim()) {
+                    currentSection.content.push(line);
+                }
+            });
+
+            if (currentSection) {
+                sections.push(currentSection);
+            }
+
+            return sections;
+        }
+
+        // 섹션 타입 판별
+        function inferSectionType(title) {
+            const titleLower = title.toLowerCase();
+
+            if (titleLower.includes('흐름') || titleLower.includes('단계') || titleLower.includes('프로세스')) {
+                return 'process';
+            }
+            if (titleLower.includes('비교') || titleLower.includes('차이') || titleLower.includes('vs')) {
+                return 'comparison';
+            }
+            if (titleLower.includes('기능') || titleLower.includes('구조')) {
+                return 'feature';
+            }
+            if (titleLower.includes('템플릿') || titleLower.includes('종류')) {
+                return 'cardGrid';
+            }
+            if (titleLower.includes('사례') || titleLower.includes('활용')) {
+                return 'example';
+            }
+            if (titleLower.includes('로드맵') || titleLower.includes('미래')) {
+                return 'roadmap';
+            }
+            if (titleLower.includes('요약') || titleLower.includes('정리')) {
+                return 'summary';
+            }
+            return 'concept';
+        }
+
+        // 아이콘 매핑
+        function mapIcon(title) {
+            const iconMap = {
+                '정체성': '🎯', '개념': '🎯', '흐름': '🔄', '단계': '🔄',
+                '프로세스': '🔄', '기능': '⚙️', '구조': '⚙️', '알고리즘': '🤖',
+                '템플릿': '📋', '종류': '📋', '비교': '⚡', '차이': '⚡',
+                '사례': '💼', '활용': '💼', '로드맵': '🚀', '미래': '🚀',
+                '요약': '📌', '정리': '📌', '가이드': '📚', '방법': '📖'
+            };
+
+            for (const [keyword, icon] of Object.entries(iconMap)) {
+                if (title.includes(keyword)) return icon;
+            }
+            return '📄';
+        }
+
+        // 색상 스키마
+        function getColorScheme(type) {
+            const schemes = {
+                concept: { bg: 'bg-indigo-50', border: 'border-indigo-600', text: 'text-indigo-900' },
+                process: { bg: 'bg-blue-50', border: 'border-blue-500', text: 'text-blue-900' },
+                feature: { bg: 'bg-green-50', border: 'border-green-500', text: 'text-green-900' },
+                comparison: { bg: 'bg-purple-50', border: 'border-purple-500', text: 'text-purple-900' },
+                cardGrid: { bg: 'bg-gray-50', border: 'border-gray-400', text: 'text-gray-900' },
+                example: { bg: 'bg-teal-50', border: 'border-teal-500', text: 'text-teal-900' },
+                roadmap: { bg: 'bg-pink-50', border: 'border-pink-500', text: 'text-pink-900' },
+                summary: { bg: 'bg-orange-50', border: 'border-orange-500', text: 'text-orange-900' }
+            };
+            return schemes[type] || schemes.concept;
+        }
+
+        // 콘텐츠 분석
+        function analyzeContent(content) {
+            const words = content.split(/\s+/).filter(w => w.length > 0);
+            return {
+                characterCount: content.length,
+                wordCount: words.length,
+                lineCount: content.split('\n').length,
+                sectionCount: (content.match(/^#{1,2}\s+/gm) || []).length,
+                listCount: (content.match(/^[•\-\*0-9]+\.\s+/gm) || []).length,
+                estimatedReadingTime: Math.ceil(words.length / 200)
+            };
+        }
+
+        // 가이드 설정 생성
+        function createGuideConfig(rawText, options = {}) {
+            const sections = extractSections(rawText);
+
+            return {
+                title: options.title || "사용자 가이드",
+                subtitle: options.subtitle || "",
+                theme: {
+                    background: "bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50",
+                    primary: "indigo"
+                },
+                sections: sections.map((section, index) => ({
+                    id: `section-${index}`,
+                    title: section.title,
+                    icon: mapIcon(section.title),
+                    type: section.type,
+                    colorScheme: getColorScheme(section.type),
+                    content: section.content.join('\n')
+                }))
+            };
+        }
+
+        // 텍스트 분석 실행
+        function analyzeText() {
+            const text = document.getElementById('inputText').value;
+            if (!text.trim()) {
+                alert('텍스트를 입력해주세요.');
+                return;
+            }
+
+            const stats = analyzeContent(text);
+            const sections = extractSections(text);
+
+            // 결과 섹션 표시
+            document.getElementById('resultsSection').classList.remove('hidden');
+
+            // 통계 출력
+            const statsHtml = `
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <p class="text-2xl font-bold text-blue-900">${stats.characterCount}</p>
+                    <p class="text-sm text-gray-600">총 글자 수</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <p class="text-2xl font-bold text-green-900">${stats.wordCount}</p>
+                    <p class="text-sm text-gray-600">단어 수</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                    <p class="text-2xl font-bold text-purple-900">${stats.sectionCount}</p>
+                    <p class="text-sm text-gray-600">섹션 수</p>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                    <p class="text-2xl font-bold text-orange-900">${stats.listCount}</p>
+                    <p class="text-sm text-gray-600">리스트 항목</p>
+                </div>
+                <div class="bg-pink-50 p-4 rounded-lg border border-pink-200">
+                    <p class="text-2xl font-bold text-pink-900">${stats.lineCount}</p>
+                    <p class="text-sm text-gray-600">줄 수</p>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-200">
+                    <p class="text-2xl font-bold text-indigo-900">${stats.estimatedReadingTime}분</p>
+                    <p class="text-sm text-gray-600">예상 읽기 시간</p>
+                </div>
+            `;
+            document.getElementById('statsOutput').innerHTML = statsHtml;
+
+            // 섹션 출력
+            const sectionsHtml = sections.map((section, index) => {
+                const color = getColorScheme(section.type);
+                return `
+                    <div class="mb-4 ${color.bg} border-l-4 ${color.border} p-4 rounded">
+                        <div class="flex items-center mb-2">
+                            <span class="text-2xl mr-2">${mapIcon(section.title)}</span>
+                            <h3 class="text-lg font-semibold ${color.text}">섹션 ${index + 1}: ${section.title}</h3>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            <p><strong>타입:</strong> ${section.type}</p>
+                            <p><strong>내용 길이:</strong> ${section.content.join('').length}자</p>
+                            <p class="mt-2 text-xs text-gray-500">${section.content.slice(0, 2).join(' ').substring(0, 100)}...</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('sectionsOutput').innerHTML = sectionsHtml;
+
+            // 스크롤
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 가이드 생성
+        function generateGuide() {
+            const text = document.getElementById('inputText').value;
+            if (!text.trim()) {
+                alert('텍스트를 입력해주세요.');
+                return;
+            }
+
+            currentConfig = createGuideConfig(text, {
+                title: "자동 생성 가이드",
+                subtitle: "테스트 도구로 생성됨"
+            });
+
+            // 설정 JSON 출력
+            document.getElementById('configOutput').textContent = JSON.stringify(currentConfig, null, 2);
+
+            // 미리보기 생성
+            const previewHtml = currentConfig.sections.map(section => {
+                const color = section.colorScheme;
+                return `
+                    <div class="mb-6 ${color.bg} border-l-4 ${color.border} p-6 rounded-lg">
+                        <h3 class="text-xl font-bold ${color.text} mb-3 flex items-center">
+                            <span class="text-2xl mr-2">${section.icon}</span>
+                            ${section.title}
+                        </h3>
+                        <div class="text-gray-700 whitespace-pre-wrap">${section.content.substring(0, 200)}${section.content.length > 200 ? '...' : ''}</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('previewOutput').innerHTML = previewHtml;
+
+            // 결과 섹션 표시
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 설정 다운로드
+        function downloadConfig() {
+            if (!currentConfig) {
+                alert('먼저 가이드를 생성해주세요.');
+                return;
+            }
+
+            const dataStr = JSON.stringify(currentConfig, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'guide-config.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // 초기화
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('resultsSection').classList.add('hidden');
+            currentConfig = null;
+        }
+
+        // 예시 로드
+        function loadExample() {
+            const exampleText = `# 솔루션 소개
+
+우리의 솔루션은 AI 기반 자동화 플랫폼입니다.
+• 빠른 처리 속도
+• 높은 정확도
+• 사용자 친화적 인터페이스
+
+# 사용 방법
+
+1단계: 데이터 업로드
+원하는 파일을 업로드합니다.
+
+2단계: 분석 실행
+분석 버튼을 클릭합니다.
+
+3단계: 결과 확인
+생성된 결과를 다운로드합니다.
+
+# 주요 기능
+
+AI 분석 엔진을 통해 데이터를 자동으로 처리합니다.
+자동 분류 시스템이 내장되어 있습니다.
+실시간 리포팅 기능을 제공합니다.
+
+# 비교 분석
+
+기존 방식 vs 새로운 방식
+속도: 느림 → 빠름
+정확도: 보통 → 높음
+
+# 활용 사례
+
+사례 1: 대기업 A사
+사례 2: 중소기업 B사
+사례 3: 스타트업 C사
+
+# 향후 로드맵
+
+2026년 1분기: 새로운 기능 추가
+2026년 2분기: 성능 개선
+2026년 3분기: 다국어 지원
+
+# 요약
+
+이 솔루션은 AI 기반으로 업무를 자동화하며, 빠르고 정확한 결과를 제공합니다.`;
+
+            document.getElementById('inputText').value = exampleText;
+            alert('예시 텍스트가 로드되었습니다. "텍스트 분석하기" 또는 "가이드 생성하기" 버튼을 눌러보세요.');
+        }
+    </script>
+</body>
+</html>

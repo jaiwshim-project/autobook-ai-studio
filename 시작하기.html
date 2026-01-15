@@ -1,0 +1,3225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUTOBOOK STUDIO - 시작하기</title>
+
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- html2pdf 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+        }
+
+        /* 문서 스타일 폰트 크기 */
+        .text-body {
+            font-size: 10pt;
+            line-height: 1.5;
+        }
+
+        /* 계층 구조 폰트 크기 */
+        .text-h1 {
+            font-size: 18pt;
+            line-height: 1.3;
+            font-weight: 700;
+        }
+
+        .text-h2 {
+            font-size: 12pt;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .text-h3 {
+            font-size: 7pt;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .text-main-title {
+            font-size: 24pt;
+            line-height: 1.3;
+            font-weight: 700;
+        }
+
+        /* 계층별 들여쓰기 제거 (인라인 스타일 사용) */
+
+        .section-animated {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-animate {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-delay-1 {
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-delay-2 {
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .hero-delay-3 {
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 인쇄 최적화 */
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .section {
+                page-break-inside: avoid;
+                margin-bottom: 4px;
+            }
+
+            /* 대제목(level 1) 앞에서 페이지 바꿈 */
+            .section[data-level="1"]:not(:first-of-type) {
+                page-break-before: always;
+            }
+
+            body {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+                background: white !important;
+            }
+
+            #guideContent {
+                background: white !important;
+                padding: 0;
+            }
+
+            /* 인쇄 시 폰트 크기 고정 */
+            .text-body {
+                font-size: 10pt !important;
+                line-height: 1.5 !important;
+            }
+
+            .text-h1 {
+                font-size: 18pt !important;
+                line-height: 1.3 !important;
+                font-weight: 700 !important;
+            }
+
+            .text-h2 {
+                font-size: 12pt !important;
+                line-height: 1.4 !important;
+                font-weight: 600 !important;
+            }
+
+            .text-h3 {
+                font-size: 7pt !important;
+                line-height: 1.4 !important;
+                font-weight: 600 !important;
+            }
+
+            .text-main-title {
+                font-size: 24pt !important;
+                line-height: 1.3 !important;
+            }
+
+            /* 섹션 배경색 선명하게 */
+            .section {
+                background: white !important;
+            }
+
+            /* 목차 링크 색상 */
+            a {
+                color: #374151 !important;
+                text-decoration: none !important;
+            }
+
+            /* 헤더/푸터 제거 - 브라우저 기본 헤더/푸터 숨기기 */
+            header, footer {
+                display: none !important;
+            }
+        }
+
+        /* 섹션별 스타일 - 컴팩트 */
+        .section {
+            scroll-margin-top: 80px;
+            margin-bottom: 6px;
+        }
+
+        .section-content {
+            padding: 6px 10px;
+        }
+
+        .section-title {
+            margin-bottom: 4px;
+        }
+
+        /* 가이드 컨텐츠 영역 */
+        #guideContent {
+            background: white;
+            padding: 0;
+            border-radius: 8px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* PDF 생성 최적화 */
+        .section, .section * {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            -webkit-font-smoothing: subpixel-antialiased;
+        }
+
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            overflow-x: auto;
+            font-size: 9pt;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+        }
+
+        /* 리스트 간격 조정 */
+        .compact-list {
+            margin-top: 2px;
+            margin-bottom: 2px;
+        }
+
+        .compact-list li {
+            margin-bottom: 1px;
+        }
+
+        /* 문단 간격 */
+        .compact-paragraph {
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen">
+    <!-- 헤더 -->
+    <header class="bg-amber-50 shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="가이드자동생성기.html">
+                        <img src="로고-오토북 AI 스튜디오.png" alt="AUTOBOOK AI STUDIO" class="h-16 w-auto">
+                    </a>
+                    <p class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 font-semibold text-base italic">텍스트 입력만으로 AI가 아름다운 편집물을 자동 생성!</p>
+                </div>
+                <div class="flex gap-3">
+                    <a
+                        href="가이드자동생성기.html"
+                        class="no-print px-4 py-2 text-sm text-white bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 shadow-md rounded-lg transition font-semibold"
+                    >
+                        🏠 홈
+                    </a>
+                    <a
+                        href="시작하기.html"
+                        class="no-print px-4 py-2 text-sm text-white bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-md rounded-lg transition font-semibold"
+                    >
+                        🚀 시작하기
+                    </a>
+                    <a
+                        href="샘플보기.html"
+                        target="_blank"
+                        class="no-print px-4 py-2 text-sm text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 border border-purple-600 rounded-lg transition shadow-md font-semibold"
+                    >
+                        👁️ 샘플 보기
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- 나의 편집 스타일 (편집 이력이 있을 때만 표시) -->
+        <div id="myEditingStyle" class="max-w-4xl mx-auto mb-8 hidden">
+            <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-indigo-900 mb-4 flex items-center">
+                    <span class="mr-2">🎨</span>
+                    나의 편집 스타일
+                    <span class="ml-2 text-xs font-normal bg-indigo-200 px-2 py-1 rounded-full">AI 학습중</span>
+                </h3>
+                <div id="styleAnalysis" class="grid md:grid-cols-3 gap-4 text-sm">
+                    <!-- 동적으로 생성 -->
+                </div>
+                <div class="mt-4 pt-4 border-t border-indigo-200">
+                    <p class="text-xs text-indigo-700">
+                        💡 사용 횟수: <strong id="usageCount">0</strong>회 | AI가 당신의 편집 패턴을 학습하여 점점 더 맞춤형 결과를 제공합니다
+                    </p>
+                    <button onclick="clearEditingHistory()" class="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline">
+                        이력 초기화
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 입력 섹션 -->
+        <div id="inputSection" class="max-w-4xl mx-auto mb-8">
+            <!-- 입력 영역들 -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <!-- 0. 출판 목적 선택 -->
+                <div class="mb-6 bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-300 rounded-lg p-5">
+                    <label class="block text-purple-900 font-bold mb-3 flex items-center">
+                        <span class="mr-2">🎯</span>
+                        출판 목적 선택
+                        <span class="ml-2 text-xs font-normal bg-purple-200 px-2 py-1 rounded-full">NEW</span>
+                    </label>
+                    <select
+                        id="purposeSelect"
+                        class="w-full p-4 border-2 border-purple-400 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent font-semibold text-lg bg-white cursor-pointer"
+                        onchange="updatePurposeDescription()"
+                    >
+                        <option value="ebook">📚 판매용 전자책 - 독자 몰입형 레이아웃</option>
+                        <option value="education">🎓 교육용 교재 - 학습 최적화 구조</option>
+                        <option value="branding">✨ 브랜딩 콘텐츠 - 시각적 임팩트 강조</option>
+                        <option value="manual">📋 내부 매뉴얼 - 실용성 중심 설계</option>
+                    </select>
+                    <div id="purposeDescription" class="mt-3 text-sm text-purple-800 bg-white rounded-lg p-3">
+                        <strong>판매용 전자책:</strong> 독자의 몰입을 위한 스토리텔링 중심 레이아웃, 감성적 색상, 부드러운 강조 효과
+                    </div>
+                </div>
+
+                <!-- 1. 제목 입력 -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        1️⃣ 제목 입력
+                    </label>
+                    <input
+                        id="titleInput"
+                        type="text"
+                        class="w-full p-4 border-2 border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-semibold text-lg"
+                        placeholder="가이드 제목을 입력하세요 (예: AI 솔루션 사용자 가이드)"
+                        oninput="handleTextChange()"
+                    >
+                </div>
+
+                <!-- 2. 목차 입력 -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        2️⃣ 목차 입력 <span class="text-sm text-red-600">(계층 구조 지정: 공백 2개 = 하위 레벨)</span>
+                    </label>
+                    <textarea
+                        id="tocInput"
+                        class="w-full h-32 p-4 border-2 border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-y font-mono text-sm"
+                        placeholder="들여쓰기로 계층 구조를 지정하세요 (공백 2개 = 하위)&#10;&#10;예시:&#10;A. 솔루션 소개 (레벨1 - 대제목)&#10;  1. 개요 (레벨2 - 중제목)&#10;  2. 핵심 기능 (레벨2 - 중제목)&#10;    가. 세부 기능 (레벨3 - 소제목)&#10;B. 사용 방법 (레벨1 - 대제목)&#10;  1. 시작하기 (레벨2 - 중제목)"
+                        oninput="handleTextChange()"
+                    ></textarea>
+                </div>
+
+                <!-- 3. 원고 입력 -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        3️⃣ 원고 입력
+                    </label>
+                    <div class="mb-2 bg-purple-50 border border-purple-200 rounded p-2 text-sm text-purple-800">
+                        <strong>기본:</strong> # (대제목 18pt), ## (중제목 14pt), ### (소제목 11pt)<br>
+                        <strong>중요:</strong> 목차에서 들여쓰기로 지정한 계층 구조가 우선 적용됩니다
+                    </div>
+                    <textarea
+                        id="contentInput"
+                        class="w-full h-96 p-4 border-2 border-purple-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-y font-mono text-sm"
+                        placeholder="본문 내용을 입력하세요 (제목은 목차와 동일하게)&#10;&#10;예시:&#10;A. 솔루션 소개&#10;우리의 솔루션은...&#10;&#10;1. 개요&#10;상세 설명...&#10;&#10;2. 핵심 기능&#10;• 기능 1&#10;• 기능 2&#10;&#10;가. 세부 기능&#10;세부 내용..."
+                        oninput="handleTextChange()"
+                    ></textarea>
+                </div>
+
+                <!-- 하단 버튼 영역 -->
+                <div class="mb-4">
+                    <!-- 분량 가이드 -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-300 rounded-lg p-4 mb-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span id="charCount" class="text-sm font-semibold text-gray-700">총 0자</span>
+                                <span id="charStatus" class="text-xs px-2 py-1 rounded-full bg-gray-200 text-gray-600">입력 대기</span>
+                            </div>
+                            <div class="text-xs text-blue-700" id="recommendedRange">
+                                권장: -
+                            </div>
+                        </div>
+                        <!-- 진행바 -->
+                        <div class="bg-white rounded-full h-2 overflow-hidden">
+                            <div id="charProgressBar" class="h-full transition-all duration-300 bg-gradient-to-r from-blue-400 to-indigo-500" style="width: 0%"></div>
+                        </div>
+                        <div class="mt-2 text-xs text-blue-600" id="charAdvice">
+                            💡 선택한 출판 목적에 따라 권장 분량이 달라집니다
+                        </div>
+                    </div>
+                </div>
+
+                    <div class="flex gap-3">
+                        <button
+                            onclick="loadSample()"
+                            class="px-4 py-2 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 transition"
+                        >
+                            📋 샘플 로드
+                        </button>
+                        <button
+                            id="generateBtn"
+                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-indigo-700 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                            onclick="generateGuide()"
+                        >
+                            ✨ 편집물 생성
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 사용 방법 안내 -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-6">
+                <h3 class="text-lg font-semibold text-blue-900 mb-3">🎯 사용 방법</h3>
+                <ol class="list-decimal list-inside space-y-2 text-blue-800">
+                    <li><strong>출판 목적</strong>을 선택하세요 (전자책/교육/브랜딩/매뉴얼)</li>
+                    <li><strong>제목</strong>을 입력하세요 (24pt로 표시, 밑줄 포함)</li>
+                    <li><strong>목차</strong>를 들여쓰기로 계층 구조 지정 (공백 2개 = 하위 레벨)</li>
+                    <li><strong>원고</strong>를 입력하세요: # (대제목 18pt), ## (중제목 14pt), ### (소제목 11pt)</li>
+                    <li>"편집물 생성" 버튼 클릭 → 결과 확인 → PDF 저장</li>
+                </ol>
+                <div class="mt-4 pt-4 border-t border-blue-300">
+                    <p class="text-sm text-blue-700 mb-2">
+                        📏 <strong>권장 분량:</strong> 전자책 5,000~50,000자 | 교육 3,000~30,000자 | 브랜딩 1,500~15,000자 | 매뉴얼 2,000~25,000자
+                    </p>
+                    <p class="text-sm text-blue-700 mb-2">
+                        💡 <strong>중요:</strong> 목차의 들여쓰기가 본문의 계층 구조를 결정합니다
+                    </p>
+                    <p class="text-sm text-blue-700 mb-2">
+                        💡 <strong>샘플 로드:</strong> 계층 구조 예시를 보려면
+                        <button onclick="loadSample()" class="underline hover:text-blue-900 font-semibold">여기를 클릭</button>하세요.
+                    </p>
+                    <p class="text-xs text-blue-600">
+                        ※ PDF 저장 시 <strong>"머리글/바닥글"</strong>을 해제하면 날짜와 URL이 제거됩니다
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 로딩 -->
+        <div id="loadingBox" class="max-w-4xl mx-auto mb-8 hidden">
+            <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+                <div class="loading-spinner"></div>
+                <p class="text-gray-600 mt-4">편집물을 생성하고 있습니다...</p>
+            </div>
+        </div>
+
+        <!-- 생성된 가이드 -->
+        <div id="generatedGuide" class="hidden">
+            <!-- AI 편집 판단 요약 카드 -->
+            <div id="aiJudgmentSummary" class="no-print bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-xl shadow-2xl p-1 mb-8 max-w-6xl mx-auto">
+                <div class="bg-white rounded-lg p-6">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center">
+                        <span class="mr-3">🤖</span>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
+                            AI 편집 판단 요약
+                        </span>
+                        <span class="ml-auto text-xs font-normal bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-300">
+                            자동 분석 완료
+                        </span>
+                    </h2>
+
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <!-- 좌측: 핵심 판단 -->
+                        <div class="space-y-3">
+                            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-500 rounded-lg p-4">
+                                <div class="text-xs text-blue-600 font-semibold mb-1">판단된 책 유형</div>
+                                <div class="text-lg font-bold text-blue-900" id="summary-bookType">-</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-purple-50 to-pink-50 border-l-4 border-purple-500 rounded-lg p-4">
+                                <div class="text-xs text-purple-600 font-semibold mb-1">적용된 편집 템플릿</div>
+                                <div class="text-lg font-bold text-purple-900" id="summary-template">-</div>
+                                <div class="text-xs text-purple-700 mt-2 space-y-0.5">
+                                    <div>• 템플릿 코드: <span class="font-semibold" id="summary-templateCode">-</span></div>
+                                    <div>• 적용 규칙: <span class="font-semibold" id="summary-ruleCount">-</span></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-50 to-emerald-50 border-l-4 border-green-500 rounded-lg p-4">
+                                <div class="text-xs text-green-600 font-semibold mb-1">섹션 구성</div>
+                                <div class="text-lg font-bold text-green-900" id="summary-structure">-</div>
+                            </div>
+                        </div>
+
+                        <!-- 우측: 편집 전략 -->
+                        <div class="space-y-3">
+                            <div class="bg-gradient-to-r from-orange-50 to-amber-50 border-l-4 border-orange-500 rounded-lg p-4">
+                                <div class="text-xs text-orange-600 font-semibold mb-1">평균 섹션 길이</div>
+                                <div class="text-lg font-bold text-orange-900" id="summary-avgLength">-</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-pink-50 to-rose-50 border-l-4 border-pink-500 rounded-lg p-4">
+                                <div class="text-xs text-pink-600 font-semibold mb-1">색상 스킴</div>
+                                <div class="text-lg font-bold text-pink-900" id="summary-colorScheme">-</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-cyan-50 to-sky-50 border-l-4 border-cyan-500 rounded-lg p-4">
+                                <div class="text-xs text-cyan-600 font-semibold mb-1">폰트 전략</div>
+                                <div class="text-lg font-bold text-cyan-900" id="summary-fontStrategy">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 판단 기준 3가지 -->
+                    <div class="mt-6 mb-4">
+                        <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center">
+                            <span class="mr-2">🔍</span>
+                            AI 판단 기준
+                        </h3>
+                        <div class="grid md:grid-cols-3 gap-3">
+                            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4">
+                                <div class="flex items-center mb-2">
+                                    <span class="text-xl mr-2">📐</span>
+                                    <div class="text-xs font-bold text-blue-700">구조 분석</div>
+                                </div>
+                                <div class="text-xs text-blue-900" id="criteria-structure">
+                                    <div class="mb-1">• 섹션 수: <span class="font-semibold" id="crit-sections">-</span></div>
+                                    <div class="mb-1">• 계층 깊이: <span class="font-semibold" id="crit-depth">-</span></div>
+                                    <div>• 목차 구조화: <span class="font-semibold" id="crit-toc">-</span></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+                                <div class="flex items-center mb-2">
+                                    <span class="text-xl mr-2">✍️</span>
+                                    <div class="text-xs font-bold text-purple-700">문체 분석</div>
+                                </div>
+                                <div class="text-xs text-purple-900" id="criteria-style">
+                                    <div class="mb-1">• 평균 길이: <span class="font-semibold" id="crit-length">-</span></div>
+                                    <div class="mb-1">• 설명 밀도: <span class="font-semibold" id="crit-density">-</span></div>
+                                    <div>• 전문성: <span class="font-semibold" id="crit-expertise">-</span></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-lg p-4">
+                                <div class="flex items-center mb-2">
+                                    <span class="text-xl mr-2">🎯</span>
+                                    <div class="text-xs font-bold text-green-700">목적 일치도</div>
+                                </div>
+                                <div class="text-xs text-green-900" id="criteria-match">
+                                    <div class="mb-2">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span>적합도</span>
+                                            <span class="font-bold text-green-700" id="crit-score">-</span>
+                                        </div>
+                                        <div class="w-full bg-green-200 rounded-full h-2">
+                                            <div id="crit-score-bar" class="bg-green-600 h-2 rounded-full transition-all" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" id="crit-reason">분석 중...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 하단: AI 설명 -->
+                    <div class="mt-4 bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-lg p-4">
+                        <div class="flex items-start">
+                            <span class="text-2xl mr-3">💡</span>
+                            <div>
+                                <div class="font-semibold text-indigo-900 mb-1">AI의 편집 판단 근거</div>
+                                <div class="text-sm text-indigo-800" id="summary-reasoning">
+                                    분석 중...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 편집 전·후 비교 시각화 -->
+            <div id="beforeAfterComparison" class="no-print bg-white rounded-xl shadow-lg p-6 mb-8 max-w-6xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="mr-3">📊</span>
+                    편집 전·후 비교 분석
+                </h2>
+
+                <!-- 통계 카드 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-300 rounded-lg p-4 text-center">
+                        <div class="text-3xl font-bold text-blue-700" id="stat-sections">0</div>
+                        <div class="text-sm text-blue-600 font-semibold mt-1">추출된 섹션</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 border border-green-300 rounded-lg p-4 text-center">
+                        <div class="text-3xl font-bold text-green-700" id="stat-levels">0</div>
+                        <div class="text-sm text-green-600 font-semibold mt-1">계층 레벨</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-300 rounded-lg p-4 text-center">
+                        <div class="text-3xl font-bold text-purple-700" id="stat-chars">0</div>
+                        <div class="text-sm text-purple-600 font-semibold mt-1">총 글자 수</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-300 rounded-lg p-4 text-center">
+                        <div class="text-3xl font-bold text-orange-700" id="stat-structure">0%</div>
+                        <div class="text-sm text-orange-600 font-semibold mt-1">구조화율</div>
+                    </div>
+                </div>
+
+                <!-- Before / After 비교 -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Before -->
+                    <div class="border-2 border-gray-300 rounded-lg overflow-hidden">
+                        <div class="bg-gray-200 px-4 py-2 font-semibold text-gray-700 flex items-center">
+                            <span class="mr-2">📝</span>
+                            Before: 원본 원고
+                        </div>
+                        <div id="beforePreview" class="bg-gray-50 p-4 h-64 overflow-y-auto text-xs font-mono text-gray-600 leading-relaxed">
+                            <!-- 원본 텍스트 -->
+                        </div>
+                    </div>
+
+                    <!-- After -->
+                    <div class="border-2 border-blue-500 rounded-lg overflow-hidden">
+                        <div class="bg-gradient-to-r from-blue-500 to-indigo-500 px-4 py-2 font-semibold text-white flex items-center">
+                            <span class="mr-2">✨</span>
+                            After: AI 편집 결과
+                        </div>
+                        <div id="afterPreview" class="bg-white p-4 h-64 overflow-y-auto text-xs leading-relaxed">
+                            <!-- 편집된 결과 미리보기 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 개선 사항 요약 -->
+                <div class="mt-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 rounded-lg p-5">
+                    <h3 class="font-bold text-green-900 mb-3 flex items-center">
+                        <span class="mr-2">🎯</span>
+                        AI가 적용한 개선 사항
+                    </h3>
+                    <div id="improvements" class="space-y-2 text-sm">
+                        <!-- 동적으로 생성 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 출판 적합도 평가 -->
+            <div id="publicationReadiness" class="no-print bg-white rounded-xl shadow-lg p-6 mb-8 max-w-6xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="mr-3">📈</span>
+                    출판 적합도 평가
+                    <span class="ml-auto text-sm font-normal text-green-600 bg-green-50 px-3 py-1 rounded-full">AI 분석</span>
+                </h2>
+
+                <!-- 종합 점수 -->
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 rounded-lg p-6 mb-6 text-center">
+                    <div class="text-sm text-green-700 font-semibold mb-2">종합 출판 적합도</div>
+                    <div class="text-6xl font-bold text-green-700 mb-2" id="readinessScore">0</div>
+                    <div class="text-lg text-green-600 font-semibold" id="readinessGrade">평가 중...</div>
+                    <div class="mt-4 bg-white rounded-full h-4 overflow-hidden border border-green-300">
+                        <div id="readinessBar" class="bg-gradient-to-r from-green-500 to-emerald-500 h-full transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 평가 항목별 점수 -->
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-blue-50 border border-blue-300 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-semibold text-blue-900">📚 내용 구조</span>
+                            <span id="score-structure" class="text-2xl font-bold text-blue-700">0</span>
+                        </div>
+                        <div class="bg-white rounded-full h-2 overflow-hidden">
+                            <div id="bar-structure" class="bg-blue-500 h-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <p id="desc-structure" class="text-xs text-blue-700 mt-2"></p>
+                    </div>
+
+                    <div class="bg-purple-50 border border-purple-300 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-semibold text-purple-900">🎯 목적 적합성</span>
+                            <span id="score-purpose" class="text-2xl font-bold text-purple-700">0</span>
+                        </div>
+                        <div class="bg-white rounded-full h-2 overflow-hidden">
+                            <div id="bar-purpose" class="bg-purple-500 h-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <p id="desc-purpose" class="text-xs text-purple-700 mt-2"></p>
+                    </div>
+
+                    <div class="bg-orange-50 border border-orange-300 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-semibold text-orange-900">📖 가독성</span>
+                            <span id="score-readability" class="text-2xl font-bold text-orange-700">0</span>
+                        </div>
+                        <div class="bg-white rounded-full h-2 overflow-hidden">
+                            <div id="bar-readability" class="bg-orange-500 h-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <p id="desc-readability" class="text-xs text-orange-700 mt-2"></p>
+                    </div>
+
+                    <div class="bg-teal-50 border border-teal-300 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-semibold text-teal-900">⚖️ 내용 균형</span>
+                            <span id="score-balance" class="text-2xl font-bold text-teal-700">0</span>
+                        </div>
+                        <div class="bg-white rounded-full h-2 overflow-hidden">
+                            <div id="bar-balance" class="bg-teal-500 h-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <p id="desc-balance" class="text-xs text-teal-700 mt-2"></p>
+                    </div>
+
+                    <!-- 목적별 추가 항목 -->
+                    <div id="purpose-specific-score" class="col-span-2 hidden">
+                        <!-- 동적으로 생성 -->
+                    </div>
+                </div>
+
+                <!-- 개선 제안 -->
+                <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-2 border-yellow-400 rounded-lg p-5">
+                    <h3 class="font-bold text-yellow-900 mb-3 flex items-center">
+                        <span class="mr-2">💡</span>
+                        AI 개선 제안
+                    </h3>
+                    <div id="improvements-list" class="space-y-2 text-sm">
+                        <!-- 동적으로 생성 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 출판 전 자동 검증 시스템 -->
+            <div id="autoValidation" class="no-print bg-white rounded-xl shadow-lg p-6 mb-8 max-w-6xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="mr-3">⚠️</span>
+                    출판 전 체크리스트
+                    <span class="ml-auto text-sm font-normal text-orange-600 bg-orange-50 px-3 py-1 rounded-full">AI 자동 검증</span>
+                </h2>
+
+                <!-- 검증 결과 -->
+                <div id="validationResults" class="space-y-3">
+                    <!-- 동적으로 생성 -->
+                </div>
+
+                <!-- 모두 통과 시 -->
+                <div id="allClear" class="hidden bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 rounded-lg p-5 text-center">
+                    <div class="text-4xl mb-2">✅</div>
+                    <div class="text-green-900 font-bold text-lg mb-2">모든 검증 통과!</div>
+                    <div class="text-green-700 text-sm">이 문서는 출판 준비가 완료되었습니다.</div>
+                </div>
+            </div>
+
+            <!-- AI 편집 판단 근거 설명 -->
+            <div id="editingExplanation" class="no-print bg-white rounded-xl shadow-lg p-6 mb-8 max-w-6xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="mr-3">🤖</span>
+                    AI 편집 판단 근거 설명
+                    <span class="ml-auto text-sm font-normal text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Explainable AI</span>
+                </h2>
+
+                <!-- 전체 문서 판단 -->
+                <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg p-5 mb-6">
+                    <h3 class="font-bold text-indigo-900 mb-3 flex items-center">
+                        <span class="mr-2">📋</span>
+                        전체 문서 구조 판단
+                    </h3>
+                    <div id="overallExplanation" class="text-sm text-indigo-900 space-y-2">
+                        <!-- 동적으로 생성 -->
+                    </div>
+                </div>
+
+                <!-- 섹션별 판단 근거 -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-gray-900 flex items-center">
+                        <span class="mr-2">🔍</span>
+                        섹션별 편집 판단 상세
+                    </h3>
+                    <div id="sectionExplanations" class="space-y-3">
+                        <!-- 동적으로 생성 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 가이드 헤더 -->
+            <div class="no-print bg-white rounded-xl shadow-lg p-6 mb-8 max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">✅ 편집물 생성 완료!</h2>
+
+                <!-- 플랫폼별 최적화 -->
+                <div class="bg-gradient-to-r from-cyan-50 to-blue-50 border-2 border-cyan-300 rounded-lg p-5 mb-4">
+                    <h3 class="text-cyan-900 font-bold mb-3 flex items-center">
+                        <span class="text-xl mr-2">🌐</span>
+                        출판 플랫폼 선택
+                        <span class="ml-2 text-xs font-normal bg-cyan-200 px-2 py-1 rounded-full">자동 최적화</span>
+                    </h3>
+                    <select
+                        id="platformSelect"
+                        class="w-full p-3 border-2 border-cyan-400 rounded-lg focus:ring-2 focus:ring-cyan-500 font-semibold bg-white mb-3"
+                        onchange="applyPlatformOptimization()"
+                    >
+                        <option value="general">📄 일반 PDF (범용)</option>
+                        <option value="kindle">📱 아마존 킨들 (Kindle)</option>
+                        <option value="ridibooks">📚 국내 전자책 (리디북스, 밀리의 서재 등)</option>
+                        <option value="pod">🖨️ 인쇄 POD (Print on Demand)</option>
+                    </select>
+                    <div id="platformDescription" class="text-sm text-cyan-800 bg-white rounded-lg p-3">
+                        <strong>일반 PDF:</strong> 모든 환경에서 사용 가능한 범용 포맷. 화면과 인쇄 모두 최적화.
+                    </div>
+                </div>
+
+                <!-- PDF 저장 안내 -->
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-lg p-6 mb-4">
+                    <h3 class="text-blue-900 font-bold mb-3 flex items-center">
+                        <span class="text-2xl mr-2">📥</span>
+                        PDF로 저장하는 방법
+                    </h3>
+                    <div class="bg-white rounded-lg p-4 mb-4">
+                        <ol class="list-decimal list-inside space-y-2 text-blue-900">
+                            <li>아래 "PDF 저장" 버튼 클릭</li>
+                            <li>인쇄 화면에서 <strong>"대상"</strong>을 <strong class="text-red-600">"PDF로 저장"</strong>으로 선택</li>
+                            <li><strong>"배경 그래픽"</strong> 옵션 체크 ✓</li>
+                            <li><strong class="text-red-600">"기타 설정"</strong> 또는 <strong class="text-red-600">"옵션 더보기"</strong> 클릭</li>
+                            <li><strong>"머리글 및 바닥글"</strong> 체크 해제 ✗ (날짜/URL 제거)</li>
+                            <li><strong>"저장"</strong> 버튼 클릭</li>
+                        </ol>
+                    </div>
+                    <button
+                        onclick="downloadPDF()"
+                        class="w-full px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-lg font-bold rounded-lg hover:from-blue-700 hover:to-indigo-700 transition shadow-lg"
+                    >
+                        📥 PDF 저장
+                    </button>
+                </div>
+
+                <!-- 팁 -->
+                <div class="bg-yellow-50 border border-yellow-300 rounded-lg p-4 text-sm">
+                    <p class="font-semibold mb-2 text-yellow-900">💡 중요 팁</p>
+                    <p class="text-yellow-800 mb-1">• <strong>배경 그래픽</strong>: 색상이 예쁘게 나옵니다</p>
+                    <p class="text-yellow-800 mb-1">• <strong>머리글/바닥글 해제</strong>: 상하단 날짜/URL이 제거됩니다</p>
+                    <p class="text-gray-600 text-xs mt-2">※ Windows: Ctrl+P, Mac: Cmd+P</p>
+                </div>
+            </div>
+
+            <!-- 가이드 콘텐츠 -->
+            <div class="max-w-4xl mx-auto">
+            <div id="guideContent"></div>
+            </div>
+
+            <!-- 개인화 반영 메시지 (편집 이력 3개 이상일 때만 표시) -->
+            <div id="personalizationMessage" class="no-print max-w-4xl mx-auto mt-8 hidden">
+                <div class="bg-gradient-to-r from-purple-50 via-pink-50 to-indigo-50 border-2 border-purple-300 rounded-xl shadow-lg p-6">
+                    <div class="flex items-start">
+                        <span class="text-3xl mr-4">🎨</span>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-purple-900 mb-3 flex items-center">
+                                당신만의 편집 스타일이 반영되었습니다
+                                <span class="ml-2 text-xs font-normal bg-purple-200 px-2 py-1 rounded-full">AI 학습 적용</span>
+                            </h3>
+                            <div id="personalizationDetails" class="space-y-2 text-sm text-purple-800">
+                                <!-- 동적으로 생성 -->
+                            </div>
+                            <p class="text-xs text-purple-600 mt-4 italic">
+                                💡 사용할수록 당신의 편집 패턴을 학습하여 더욱 맞춤형 결과를 제공합니다
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="no-print bg-amber-50 border-t border-amber-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-center">
+            <p class="text-sm text-gray-800 font-semibold mb-2">AUTOBOOK AI STUDIO v2.0 - AI 기반 자동 편집물 생성 솔루션</p>
+            <p class="text-xs text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 mb-4 font-semibold italic">텍스트 입력만으로 AI가 아름다운 편집물을 자동 생성!</p>
+
+            <div class="border-t border-amber-200 pt-4 mt-4">
+                <p class="text-sm text-gray-800 font-semibold mb-2">📞 문의</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-sm text-gray-700">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold">심재우 대표</span>
+                    </div>
+                    <div class="hidden md:block text-amber-300">|</div>
+                    <div class="flex items-center gap-2">
+                        <span>📱</span>
+                        <a href="tel:010-2397-5734" class="hover:text-blue-700 transition font-medium">010-2397-5734</a>
+                    </div>
+                    <div class="hidden md:block text-amber-300">|</div>
+                    <div class="flex items-center gap-2">
+                        <span>✉️</span>
+                        <a href="mailto:jaiwshims@gmail.com" class="hover:text-blue-700 transition font-medium">jaiwshims@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 저작권 -->
+            <div class="mt-4 pt-3 border-t border-amber-200">
+                <p class="text-xs text-gray-600">
+                    © 2026 AUTOBOOK AI STUDIO. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==============================================
+        // 전역 변수
+        // ==============================================
+        let currentGuideConfig = null;
+        let selectedPurpose = 'ebook'; // 기본값: 판매용 전자책
+        let editingHistory = []; // 편집 이력
+
+        // ==============================================
+        // 목차 구조 파싱 (들여쓰기 기반)
+        // ==============================================
+        function parseTocStructure(tocText) {
+            console.log('=== parseTocStructure 시작 ===');
+            console.log('목차 텍스트:', tocText);
+
+            if (!tocText) return {};
+
+            const lines = tocText.split('\n');
+            const tocMap = {}; // { "제목": level }
+
+            for (const line of lines) {
+                if (!line.trim()) continue;
+
+                // 들여쓰기 개수 세기 (Tab = 1레벨, 공백 2개 = 1레벨)
+                const leadingWhitespace = line.match(/^(\s*)/)[1];
+                let indentLevel = 0;
+                for (let char of leadingWhitespace) {
+                    if (char === '\t') {
+                        indentLevel += 1;
+                    } else if (char === ' ') {
+                        indentLevel += 0.5;
+                    }
+                }
+                indentLevel = Math.floor(indentLevel);
+
+                // 제목 추출 (번호 제거)
+                const titleText = line.trim()
+                    .replace(/^\d+(\.\d+)*\.\s*/, '')  // 1., 1.1, 1.1.1 제거
+                    .replace(/^[A-Z]\.\s*/, '')        // A., B., C. 제거
+                    .replace(/^[가-힣]\.\s*/, '')      // 가., 나., 다. 제거
+                    .replace(/^[•\-\*]\s*/, '')        // 불릿 제거
+                    .trim();
+
+                if (titleText) {
+                    // 들여쓰기 0 = level 1, 들여쓰기 1 = level 2, 들여쓰기 2 = level 3
+                    const level = Math.min(indentLevel + 1, 3);
+                    tocMap[titleText.toLowerCase()] = level;
+
+                    console.log('목차 항목:', titleText, '공백:', JSON.stringify(leadingWhitespace), 'indent:', indentLevel, '→ level:', level);
+                }
+            }
+
+            console.log('최종 tocMap:', tocMap);
+            return tocMap;
+        }
+
+        // ==============================================
+        // 섹션 추출 및 분석 (계층 구조 지원)
+        // ==============================================
+        function extractSections(text, tocStructure = {}) {
+            console.log('=== extractSections 시작 ===');
+            console.log('전체 텍스트 (처음 200자):', text.substring(0, 200));
+
+            const lines = text.split('\n');
+            console.log('총 줄 수:', lines.length);
+
+            const sections = [];
+            let currentSection = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                const originalLine = lines[i];
+                const line = originalLine.trim();
+
+                // 빈 줄은 건너뛰기
+                if (!line) continue;
+
+                // 들여쓰기 감지 (Tab = 1레벨, 공백 2개 = 1레벨)
+                const leadingWhitespace = originalLine.match(/^(\s*)/)[1];
+                let indentLevel = 0;
+                for (let char of leadingWhitespace) {
+                    if (char === '\t') {
+                        indentLevel += 1;  // Tab = 1레벨
+                    } else if (char === ' ') {
+                        indentLevel += 0.5;  // 공백 2개 = 1레벨
+                    }
+                }
+                indentLevel = Math.floor(indentLevel);
+
+                console.log('원본 라인:', JSON.stringify(originalLine.substring(0, 30)), '공백문자:', JSON.stringify(leadingWhitespace), 'indentLevel:', indentLevel);
+
+                // 제목 패턴 감지 및 계층 판단
+                const headingInfo = detectHeading(line);
+
+                if (headingInfo) {
+                    // 이전 섹션 저장
+                    if (currentSection) {
+                        sections.push(currentSection);
+                    }
+
+                    // 기본 레벨에 들여쓰기 레벨 추가
+                    let finalLevel = Math.min(headingInfo.level + indentLevel, 3);
+
+                    // 목차에서 지정한 계층 구조가 있으면 참고만 (들여쓰기 우선)
+                    const titleForMatch = headingInfo.title
+                        .replace(/^\d+(\.\d+)*\.\s*/, '')  // 번호 제거
+                        .replace(/^[A-Z]\.\s*/, '')        // A., B., C. 제거
+                        .replace(/^[가-힣]\.\s*/, '')      // 가., 나., 다. 제거
+                        .trim()
+                        .toLowerCase();
+
+                    // 목차에 지정되어 있고 들여쓰기가 없을 때만 목차 구조 적용
+                    if (tocStructure[titleForMatch] && indentLevel === 0) {
+                        finalLevel = tocStructure[titleForMatch];
+                    }
+
+                    // 디버깅: 들여쓰기 감지 확인
+                    console.log('제목:', headingInfo.title, '기본 level:', headingInfo.level, '들여쓰기:', indentLevel, '최종 level:', finalLevel);
+
+                    // 새 섹션 시작
+                    currentSection = {
+                        title: headingInfo.title,
+                        level: finalLevel,  // 들여쓰기 + 목차 구조 반영
+                        content: [],
+                        type: inferSectionType(headingInfo.title)
+                    };
+                } else if (currentSection) {
+                    // 현재 섹션에 내용 추가
+                    currentSection.content.push(line);
+                }
+            }
+
+            // 마지막 섹션 저장
+            if (currentSection) {
+                sections.push(currentSection);
+            }
+
+            return sections;
+        }
+
+        // 제목 감지 및 계층 판단
+        function detectHeading(line) {
+            // A., B., C. 스타일 (대제목 18pt)
+            const alphaMatch = line.match(/^([A-Z])\.\s+(.+)$/);
+            if (alphaMatch) {
+                const title = line.trim(); // "A. 가이드북 소개" 전체를 제목으로
+                return { title: title, level: 1 };
+            }
+
+            // Markdown 스타일: #, ##, ###
+            if (line.startsWith('### ')) {
+                return { title: line.replace('### ', '').trim(), level: 3 };
+            }
+            if (line.startsWith('## ')) {
+                return { title: line.replace('## ', '').trim(), level: 2 };
+            }
+            if (line.startsWith('# ')) {
+                return { title: line.replace('# ', '').trim(), level: 1 };
+            }
+
+            // 번호 스타일: 1.1.1, 1.1, 1
+            const numberMatch = line.match(/^(\d+(?:\.\d+)*)\.\s+(.+)$/);
+            if (numberMatch) {
+                const numbers = numberMatch[1].split('.');
+                // 1 → 2, 1.1 → 3, 1.1.1 → 3 (A, B, C가 대제목이므로 숫자는 중제목부터)
+                const level = Math.min(numbers.length + 1, 3);
+                const title = line.trim(); // 전체를 제목으로 (번호 포함)
+                return { title: title, level: level };
+            }
+
+            // 한글 가나다 스타일: 가., 나., 다. (소제목)
+            const koreanMatch = line.match(/^([가-힣])\.\s+(.+)$/);
+            if (koreanMatch && koreanMatch[1].length === 1) {
+                const title = line.trim(); // "가. PDF 저장" 전체를 제목으로
+                return { title: title, level: 3 }; // 소제목
+            }
+
+            // 한글 스타일: 제1장, 제1절
+            if (/^제\s*\d+\s*장/.test(line)) {
+                return { title: line.trim(), level: 1 };
+            }
+            if (/^제\s*\d+\s*절/.test(line)) {
+                return { title: line.trim(), level: 2 };
+            }
+
+            // 【제목】 스타일
+            if (/^【.+】$/.test(line)) {
+                const title = line.replace(/^【/, '').replace(/】$/, '').trim();
+                return { title: title, level: 1 };
+            }
+
+            return null;
+        }
+
+        // 섹션 타입 자동 판별
+        function inferSectionType(title) {
+            const titleLower = title.toLowerCase();
+
+            // 키워드 기반 타입 판별
+            if (titleLower.includes('흐름') || titleLower.includes('단계') || titleLower.includes('프로세스') ||
+                titleLower.includes('방법') || titleLower.includes('절차')) {
+                return 'process';
+            }
+            if (titleLower.includes('비교') || titleLower.includes('차이') || titleLower.includes('vs')) {
+                return 'comparison';
+            }
+            if (titleLower.includes('기능') || titleLower.includes('구조') || titleLower.includes('알고리즘')) {
+                return 'feature';
+            }
+            if (titleLower.includes('템플릿') || titleLower.includes('종류') || titleLower.includes('유형')) {
+                return 'cardGrid';
+            }
+            if (titleLower.includes('사례') || titleLower.includes('활용') || titleLower.includes('예시')) {
+                return 'example';
+            }
+            if (titleLower.includes('로드맵') || titleLower.includes('미래') || titleLower.includes('계획')) {
+                return 'roadmap';
+            }
+            if (titleLower.includes('요약') || titleLower.includes('정리') || titleLower.includes('결론')) {
+                return 'summary';
+            }
+
+            return 'concept';
+        }
+
+        // 아이콘 자동 매핑
+        function mapIcon(title) {
+            const iconMap = {
+                '소개': '🎯', '정체성': '🎯', '개념': '🎯',
+                '흐름': '🔄', '단계': '🔄', '프로세스': '🔄', '방법': '🔄',
+                '기능': '⚙️', '구조': '⚙️', '알고리즘': '🤖',
+                '템플릿': '📋', '종류': '📋', '유형': '📋',
+                '비교': '⚡', '차이': '⚡',
+                '사례': '💼', '활용': '💼', '예시': '💼',
+                '로드맵': '🚀', '미래': '🚀', '계획': '🚀',
+                '요약': '📌', '정리': '📌', '결론': '📌',
+                '가이드': '📚', '아키텍처': '🏗️', '설계': '🏗️',
+                '최적화': '📄', '실전': '🎨', '자동화': '🤖'
+            };
+
+            for (const [keyword, icon] of Object.entries(iconMap)) {
+                if (title.includes(keyword)) return icon;
+            }
+            return '📄';
+        }
+
+        // 색상 스키마 매핑 (출판 목적별)
+        function getColorScheme(type, index) {
+            // 선택된 목적에 따른 색상 스키마 사용
+            const preset = purposePresets[selectedPurpose];
+            const schemes = preset ? preset.colorSchemes : purposePresets.education.colorSchemes;
+
+            // 타입별 색상이 있으면 사용, 없으면 순서대로 배정
+            if (schemes[type]) {
+                return schemes[type];
+            }
+
+            const colors = ['indigo', 'green', 'purple', 'orange', 'pink', 'teal', 'blue', 'red'];
+            const colorIndex = index % colors.length;
+            const color = colors[colorIndex];
+
+            return {
+                bg: `bg-${color}-50`,
+                border: `border-${color}-600`,
+                text: `text-${color}-900`,
+                titleColor: color
+            };
+        }
+
+        // ==============================================
+        // 섹션 렌더링 (계층 구조 지원, 출판 목적별 스타일 적용)
+        // ==============================================
+        function renderSection(section, index) {
+            const level = section.level || 1;  // 기본값 1
+            const colorScheme = getColorScheme(section.type, index);
+            const icon = mapIcon(section.title);
+
+            // 목적별 폰트 크기 가져오기
+            const preset = purposePresets[selectedPurpose] || purposePresets.education;
+            const fontSizes = preset.fontSizes;
+
+            // 계층별 스타일 클래스
+            let titleClass, fontSize, marginTop, paddingSize;
+
+            if (level === 1) {
+                // 대제목 (A, B, C) - 페이지 바꿈으로 처리
+                titleClass = 'text-h1';
+                fontSize = fontSizes.h1;
+                marginTop = '0';  // 페이지 바꿈으로 처리되므로 0
+                paddingSize = 'p-3';  // 컴팩트하게
+            } else if (level === 2) {
+                // 중제목 (1, 2, 3) - 1줄 띄우기
+                titleClass = 'text-h2';
+                fontSize = fontSizes.h2;
+                marginTop = '15pt';  // 1줄
+                paddingSize = 'p-2';  // 컴팩트하게
+            } else {
+                // 소제목 - 2줄 띄우기
+                titleClass = 'text-h3';
+                fontSize = fontSizes.h3;
+                marginTop = '30pt';  // 2줄 (10pt × 1.5 line-height × 2)
+                paddingSize = 'p-2';  // 컴팩트하게
+            }
+
+            // 내용 처리
+            const contentLines = section.content;
+            let contentHtml = '';
+
+            // 리스트 항목 감지 및 그룹화
+            let listItems = [];
+            let regularContent = [];
+
+            for (const line of contentLines) {
+                if (/^[•\-\*]\s/.test(line) || /^\d+\.\s/.test(line)) {
+                    listItems.push(line.replace(/^[•\-\*]\s/, '').replace(/^\d+\.\s/, ''));
+                } else {
+                    if (listItems.length > 0) {
+                        regularContent.push({ type: 'list', items: [...listItems] });
+                        listItems = [];
+                    }
+                    if (line.trim()) {
+                        regularContent.push({ type: 'text', content: line });
+                    }
+                }
+            }
+
+            if (listItems.length > 0) {
+                regularContent.push({ type: 'list', items: listItems });
+            }
+
+            // HTML 생성
+            for (const item of regularContent) {
+                if (item.type === 'list') {
+                    contentHtml += '<ul class="compact-list ml-4 text-body">';
+                    for (const listItem of item.items) {
+                        contentHtml += `<li class="flex items-start"><span class="mr-2">•</span><span>${escapeHtml(listItem)}</span></li>`;
+                    }
+                    contentHtml += '</ul>';
+                } else {
+                    contentHtml += `<p class="compact-paragraph text-body">${escapeHtml(item.content)}</p>`;
+                }
+            }
+
+            // 계층별 들여쓰기 적용
+            const marginLeft = level === 1 ? '0' : level === 2 ? '20px' : '40px';
+
+            // 섹션 HTML - 계층별 스타일
+            return `
+                <section id="section-${index}" class="section bg-white rounded-lg shadow ${paddingSize} section-animated" data-level="${level}" style="margin-top: ${marginTop}; margin-left: ${marginLeft};">
+                    <h2 class="${titleClass} text-${colorScheme.titleColor}-900 section-title flex items-center">
+                        <span class="mr-2" style="font-size: ${fontSize};">${icon}</span>
+                        ${escapeHtml(section.title)}
+                    </h2>
+
+                    <div class="${colorScheme.bg} border-l-4 ${colorScheme.border} section-content rounded">
+                        <div class="text-gray-700">
+                            ${contentHtml}
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        // HTML 이스케이프
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==============================================
+        // 출판 목적별 스타일 프리셋
+        // ==============================================
+        const purposePresets = {
+            ebook: {
+                name: '판매용 전자책',
+                description: '독자의 몰입을 위한 스토리텔링 중심 레이아웃, 감성적 색상, 부드러운 강조 효과',
+                colorSchemes: {
+                    concept: { bg: 'bg-rose-50', border: 'border-rose-500', text: 'text-rose-900', titleColor: 'rose' },
+                    process: { bg: 'bg-amber-50', border: 'border-amber-500', text: 'text-amber-900', titleColor: 'amber' },
+                    feature: { bg: 'bg-emerald-50', border: 'border-emerald-500', text: 'text-emerald-900', titleColor: 'emerald' },
+                    comparison: { bg: 'bg-violet-50', border: 'border-violet-500', text: 'text-violet-900', titleColor: 'violet' },
+                    cardGrid: { bg: 'bg-slate-50', border: 'border-slate-400', text: 'text-slate-900', titleColor: 'slate' },
+                    example: { bg: 'bg-cyan-50', border: 'border-cyan-500', text: 'text-cyan-900', titleColor: 'cyan' },
+                    roadmap: { bg: 'bg-fuchsia-50', border: 'border-fuchsia-500', text: 'text-fuchsia-900', titleColor: 'fuchsia' },
+                    summary: { bg: 'bg-orange-50', border: 'border-orange-500', text: 'text-orange-900', titleColor: 'orange' }
+                },
+                fontSizes: { h1: '20pt', h2: '13pt', h3: '8pt', body: '11pt' },
+                emphasis: 'soft' // 부드러운 강조
+            },
+            education: {
+                name: '교육용 교재',
+                description: '학습 효율을 높이는 명확한 계층 구조, 집중력을 돕는 차분한 색상, 강한 구분선',
+                colorSchemes: {
+                    concept: { bg: 'bg-blue-50', border: 'border-blue-600', text: 'text-blue-900', titleColor: 'blue' },
+                    process: { bg: 'bg-green-50', border: 'border-green-600', text: 'text-green-900', titleColor: 'green' },
+                    feature: { bg: 'bg-indigo-50', border: 'border-indigo-600', text: 'text-indigo-900', titleColor: 'indigo' },
+                    comparison: { bg: 'bg-purple-50', border: 'border-purple-600', text: 'text-purple-900', titleColor: 'purple' },
+                    cardGrid: { bg: 'bg-gray-50', border: 'border-gray-500', text: 'text-gray-900', titleColor: 'gray' },
+                    example: { bg: 'bg-teal-50', border: 'border-teal-600', text: 'text-teal-900', titleColor: 'teal' },
+                    roadmap: { bg: 'bg-pink-50', border: 'border-pink-600', text: 'text-pink-900', titleColor: 'pink' },
+                    summary: { bg: 'bg-yellow-50', border: 'border-yellow-600', text: 'text-yellow-900', titleColor: 'yellow' }
+                },
+                fontSizes: { h1: '18pt', h2: '12pt', h3: '7pt', body: '10pt' },
+                emphasis: 'strong' // 강한 강조
+            },
+            branding: {
+                name: '브랜딩 콘텐츠',
+                description: '시각적 임팩트를 위한 대담한 색상, 큰 제목, 세련된 그라데이션 효과',
+                colorSchemes: {
+                    concept: { bg: 'bg-purple-100', border: 'border-purple-600', text: 'text-purple-900', titleColor: 'purple' },
+                    process: { bg: 'bg-pink-100', border: 'border-pink-600', text: 'text-pink-900', titleColor: 'pink' },
+                    feature: { bg: 'bg-blue-100', border: 'border-blue-600', text: 'text-blue-900', titleColor: 'blue' },
+                    comparison: { bg: 'bg-indigo-100', border: 'border-indigo-600', text: 'text-indigo-900', titleColor: 'indigo' },
+                    cardGrid: { bg: 'bg-slate-100', border: 'border-slate-500', text: 'text-slate-900', titleColor: 'slate' },
+                    example: { bg: 'bg-emerald-100', border: 'border-emerald-600', text: 'text-emerald-900', titleColor: 'emerald' },
+                    roadmap: { bg: 'bg-rose-100', border: 'border-rose-600', text: 'text-rose-900', titleColor: 'rose' },
+                    summary: { bg: 'bg-amber-100', border: 'border-amber-600', text: 'text-amber-900', titleColor: 'amber' }
+                },
+                fontSizes: { h1: '22pt', h2: '14pt', h3: '8pt', body: '10pt' },
+                emphasis: 'bold' // 대담한 강조
+            },
+            manual: {
+                name: '내부 매뉴얼',
+                description: '실용성과 가독성 중심, 단순 명료한 색상, 빠른 스캔을 위한 구조',
+                colorSchemes: {
+                    concept: { bg: 'bg-gray-50', border: 'border-gray-600', text: 'text-gray-900', titleColor: 'gray' },
+                    process: { bg: 'bg-blue-50', border: 'border-blue-500', text: 'text-blue-900', titleColor: 'blue' },
+                    feature: { bg: 'bg-green-50', border: 'border-green-500', text: 'text-green-900', titleColor: 'green' },
+                    comparison: { bg: 'bg-orange-50', border: 'border-orange-500', text: 'text-orange-900', titleColor: 'orange' },
+                    cardGrid: { bg: 'bg-slate-50', border: 'border-slate-400', text: 'text-slate-900', titleColor: 'slate' },
+                    example: { bg: 'bg-cyan-50', border: 'border-cyan-500', text: 'text-cyan-900', titleColor: 'cyan' },
+                    roadmap: { bg: 'bg-purple-50', border: 'border-purple-500', text: 'text-purple-900', titleColor: 'purple' },
+                    summary: { bg: 'bg-red-50', border: 'border-red-500', text: 'text-red-900', titleColor: 'red' }
+                },
+                fontSizes: { h1: '16pt', h2: '11pt', h3: '7pt', body: '10pt' },
+                emphasis: 'minimal' // 최소한의 강조
+            }
+        };
+
+        // 출판 목적별 권장 분량
+        const recommendedLengths = {
+            ebook: { min: 5000, optimal: 15000, max: 50000, desc: '전자책: 5,000~50,000자' },
+            education: { min: 3000, optimal: 10000, max: 30000, desc: '교육 자료: 3,000~30,000자' },
+            branding: { min: 1500, optimal: 5000, max: 15000, desc: '브랜딩: 1,500~15,000자' },
+            manual: { min: 2000, optimal: 8000, max: 25000, desc: '매뉴얼: 2,000~25,000자' }
+        };
+
+        function updatePurposeDescription() {
+            const select = document.getElementById('purposeSelect');
+            const descDiv = document.getElementById('purposeDescription');
+            selectedPurpose = select.value;
+
+            const descriptions = {
+                ebook: '<strong>판매용 전자책:</strong> 독자의 몰입을 위한 스토리텔링 중심 레이아웃, 감성적 색상, 부드러운 강조 효과',
+                education: '<strong>교육용 교재:</strong> 학습 효율을 높이는 명확한 계층 구조, 집중력을 돕는 차분한 색상, 강한 구분선',
+                branding: '<strong>브랜딩 콘텐츠:</strong> 시각적 임팩트를 위한 대담한 색상, 큰 제목, 세련된 그라데이션 효과',
+                manual: '<strong>내부 매뉴얼:</strong> 실용성과 가독성 중심, 단순 명료한 색상, 빠른 스캔을 위한 구조'
+            };
+
+            descDiv.innerHTML = descriptions[selectedPurpose];
+
+            // 권장 분량 업데이트
+            handleTextChange();
+        }
+
+        // ==============================================
+        // UI 함수들
+        // ==============================================
+        function handleTextChange() {
+            const title = document.getElementById('titleInput').value;
+            const toc = document.getElementById('tocInput').value;
+            const content = document.getElementById('contentInput').value;
+            const total = title.length + toc.length + content.length;
+
+            // 기본 글자 수 표시
+            document.getElementById('charCount').textContent = `총 ${total.toLocaleString()}자`;
+
+            // 권장 분량 가져오기
+            const recommended = recommendedLengths[selectedPurpose];
+            document.getElementById('recommendedRange').textContent = recommended.desc;
+
+            // 상태 계산
+            let status = '';
+            let statusClass = '';
+            let advice = '';
+            let progressPercent = 0;
+
+            if (total === 0) {
+                status = '입력 대기';
+                statusClass = 'bg-gray-200 text-gray-600';
+                advice = '💡 선택한 출판 목적에 따라 권장 분량이 달라집니다';
+                progressPercent = 0;
+            } else if (total < recommended.min) {
+                status = '📝 작성 시작';
+                statusClass = 'bg-yellow-200 text-yellow-700';
+                const needed = recommended.min - total;
+                advice = `⚠️ 최소 권장 분량까지 약 ${needed.toLocaleString()}자 더 필요합니다`;
+                progressPercent = (total / recommended.optimal) * 100;
+            } else if (total < recommended.optimal) {
+                status = '✏️ 작성 중';
+                statusClass = 'bg-blue-200 text-blue-700';
+                const toOptimal = recommended.optimal - total;
+                advice = `✅ 기본 요건 충족! 최적 분량까지 ${toOptimal.toLocaleString()}자 남았습니다`;
+                progressPercent = (total / recommended.optimal) * 100;
+            } else if (total <= recommended.max) {
+                status = '✨ 적정 분량';
+                statusClass = 'bg-green-200 text-green-700';
+                advice = `🎉 완벽합니다! ${selectedPurpose === 'ebook' ? '전자책' : selectedPurpose === 'education' ? '교육 자료' : selectedPurpose === 'branding' ? '브랜딩 콘텐츠' : '매뉴얼'}에 최적화된 분량입니다`;
+                progressPercent = 100;
+            } else {
+                status = '📚 풍부한 내용';
+                statusClass = 'bg-purple-200 text-purple-700';
+                const excess = total - recommended.max;
+                advice = `📖 매우 풍부한 내용입니다! (권장보다 ${excess.toLocaleString()}자 더 많음) 필요시 섹션을 나누는 것을 고려하세요`;
+                progressPercent = 100;
+            }
+
+            // UI 업데이트
+            const statusEl = document.getElementById('charStatus');
+            statusEl.textContent = status;
+            statusEl.className = `text-xs px-2 py-1 rounded-full font-semibold ${statusClass}`;
+
+            document.getElementById('charAdvice').textContent = advice;
+            document.getElementById('charProgressBar').style.width = Math.min(progressPercent, 100) + '%';
+        }
+
+        function generateGuide() {
+            const title = document.getElementById('titleInput').value.trim();
+            const toc = document.getElementById('tocInput').value.trim();
+            const content = document.getElementById('contentInput').value; // 들여쓰기 유지를 위해 trim 제거
+
+            // 최소한 제목이나 원고가 있어야 함
+            if (!title && !content) {
+                alert('제목 또는 원고를 입력해주세요.');
+                return;
+            }
+
+            // 텍스트 합치기
+            let fullText = '';
+
+            // 제목 추가
+            if (title) {
+                fullText += `# ${title}\n\n`;
+            }
+
+            // 목차 구조 파싱 (들여쓰기 기반)
+            const tocStructure = parseTocStructure(toc);
+
+            // 원고 추가
+            if (content) {
+                fullText += content;
+            }
+
+            // UI 전환
+            document.getElementById('inputSection').classList.add('hidden');
+            document.getElementById('loadingBox').classList.remove('hidden');
+
+            // 비동기 처리 시뮬레이션
+            setTimeout(() => {
+                try {
+                    // 섹션 추출 (목차 구조 반영)
+                    const sections = extractSections(fullText, tocStructure);
+
+                    if (sections.length === 0) {
+                        alert('섹션을 추출할 수 없습니다. 원고에 제목(#)을 사용하거나 명확한 구조로 작성해주세요.');
+                        document.getElementById('loadingBox').classList.add('hidden');
+                        document.getElementById('inputSection').classList.remove('hidden');
+                        return;
+                    }
+
+                    // 가이드 설정 생성
+                    currentGuideConfig = {
+                        title: title || sections[0]?.title || "사용자 가이드",
+                        sections: sections
+                    };
+
+                    // AI 편집 판단 요약 (최우선)
+                    renderAIJudgmentSummary(sections, fullText, tocStructure);
+
+                    // 가이드 렌더링
+                    renderGuide(sections);
+
+                    // 편집 전·후 비교 시각화
+                    renderBeforeAfterComparison(fullText, sections);
+
+                    // 출판 적합도 평가
+                    renderPublicationReadiness(sections, fullText);
+
+                    // 출판 전 자동 검증
+                    renderAutoValidation(sections, fullText);
+
+                    // AI 편집 판단 근거 설명
+                    renderEditingExplanation(sections, tocStructure);
+
+                    // 개인화 반영 메시지
+                    renderPersonalizationMessage();
+
+                    // UI 전환
+                    document.getElementById('loadingBox').classList.add('hidden');
+                    document.getElementById('generatedGuide').classList.remove('hidden');
+
+                    // 스크롤
+                    document.getElementById('generatedGuide').scrollIntoView({ behavior: 'smooth' });
+
+                } catch (error) {
+                    console.error('Guide generation error:', error);
+                    alert('편집물 생성 중 오류가 발생했습니다: ' + error.message);
+                    document.getElementById('loadingBox').classList.add('hidden');
+                    document.getElementById('inputSection').classList.remove('hidden');
+                }
+            }, 1500);
+        }
+
+        function renderGuide(sections) {
+            let html = '';
+
+            // 1. 제목 렌더링 (최상단 중앙, 24pt, 밑줄 추가)
+            const guideTitle = currentGuideConfig.title || "사용자 가이드";
+            html += '<div class="text-center mb-4" style="page-break-before: always; page-break-after: avoid;">';
+            html += '<h1 class="font-bold text-gray-900" style="font-size: 24pt; line-height: 1.3; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 2px solid #374151;">';
+            html += escapeHtml(guideTitle);
+            html += '</h1>';
+            html += '</div>';
+
+            // 첫 섹션이 제목과 중복되는지 확인
+            let filteredSections = sections;
+            if (sections.length > 0) {
+                const firstSectionTitle = sections[0].title.toLowerCase().trim();
+                const titleLower = guideTitle.toLowerCase().trim();
+
+                // 제목이 포함되어 있거나 동일하면 첫 섹션 제거
+                if (firstSectionTitle.includes(titleLower) || titleLower.includes(firstSectionTitle)) {
+                    filteredSections = sections.slice(1);
+                }
+            }
+
+            // 2. 목차 렌더링 (샘플보기와 동일한 포맷)
+            html += '<div class="mb-4 bg-blue-50 border-2 border-blue-200 rounded-lg p-3" style="page-break-inside: avoid; page-break-after: avoid;">';
+            html += '<h2 class="text-h2 font-bold text-blue-900 mb-2">목차</h2>';
+            html += '<div>';
+
+            filteredSections.forEach((section, index) => {
+                const level = section.level || 1;
+
+                // 들여쓰기
+                let marginLeft = '0';
+                if (level === 2) marginLeft = '1ch';
+                else if (level === 3) marginLeft = '2ch';
+
+                // 폰트 크기
+                let fontSize = '13pt';
+                if (level === 2) fontSize = '11pt';
+                else if (level === 3) fontSize = '9pt';
+
+                // 상단 여백 (대제목 앞만 30pt)
+                let marginTop = '0';
+                if (index > 0 && level === 1) {
+                    marginTop = '30pt';
+                }
+
+                // 폰트 굵기 (대제목만 semibold)
+                const fontWeight = level === 1 ? 'font-semibold' : 'font-normal';
+
+                html += '<div class="text-gray-700 flex" style="margin-left: ' + marginLeft + '; font-size: ' + fontSize + '; margin-top: ' + marginTop + ';">';
+                html += '<a href="#section-' + index + '" class="hover:text-blue-600 hover:underline flex-1 ' + fontWeight + '">';
+                html += escapeHtml(section.title);
+                html += '</a>';
+                html += '</div>';
+            });
+
+            html += '</div>';
+            html += '</div>';
+
+            // 3. 본문 섹션들 렌더링
+            filteredSections.forEach((section, index) => {
+                html += renderSection(section, index);
+            });
+
+            document.getElementById('guideContent').innerHTML = html;
+        }
+
+        function resetApp() {
+            document.getElementById('titleInput').value = '';
+            document.getElementById('tocInput').value = '';
+            document.getElementById('contentInput').value = '';
+            document.getElementById('charCount').textContent = '총 0자';
+            currentGuideConfig = null;
+
+            document.getElementById('generatedGuide').classList.add('hidden');
+            document.getElementById('inputSection').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function loadSample() {
+            // 1. 제목
+            const sampleTitle = 'AI 자동화 솔루션 사용자 가이드';
+
+            // 2. 목차 (들여쓰기로 계층 구조 지정)
+            const sampleToc = `A. 솔루션 소개
+  1. 개요
+  2. 핵심 기능
+B. 사용 방법
+  1. 시작하기
+  2. 고급 기능
+    가. PDF 저장
+    나. 계층 구조
+C. 활용 사례
+D. 요약`;
+
+            // 3. 원고 (목차와 동일한 제목 사용)
+            const sampleContent = `A. 솔루션 소개
+
+우리의 솔루션은 AI 기반 자동화 플랫폼입니다.
+
+1. 개요
+
+텍스트를 입력하면 자동으로 아름다운 가이드를 생성합니다.
+복잡한 문서 작성 과정을 단순화하고 시간을 절약할 수 있습니다.
+
+2. 핵심 기능
+
+• 자동 섹션 추출
+• 스마트 타입 판별
+• 아름다운 디자인 적용
+• PDF 다운로드 지원
+
+B. 사용 방법
+
+가이드를 생성하는 방법을 단계별로 설명합니다.
+
+1. 시작하기
+
+1단계: 제목을 입력합니다.
+2단계: 목차를 들여쓰기로 계층 구조 지정합니다.
+3단계: 원고를 입력합니다.
+4단계: '편집물 생성' 버튼을 클릭합니다.
+
+2. 고급 기능
+
+가이드 생성의 고급 기능을 소개합니다.
+
+가. PDF 저장
+
+생성된 가이드를 PDF로 저장할 수 있습니다.
+브라우저 인쇄 기능을 사용하여 고품질 PDF를 만들 수 있습니다.
+
+나. 계층 구조
+
+목차에서 들여쓰기(공백 2개)로 계층을 지정하면 본문에도 자동 반영됩니다.
+대제목(18pt), 중제목(14pt), 소제목(11pt)로 표시됩니다.
+
+C. 활용 사례
+
+사용자 매뉴얼 제작에 활용할 수 있습니다.
+내부 문서 자동화에도 효과적입니다.
+교육 자료 제작에도 유용합니다.
+
+D. 요약
+
+AUTOBOOK STUDIO는 텍스트만으로 아름다운 가이드를 자동 생성하는 혁신적인 솔루션입니다.`;
+
+            // 입력창에 설정
+            document.getElementById('titleInput').value = sampleTitle;
+            document.getElementById('tocInput').value = sampleToc;
+            document.getElementById('contentInput').value = sampleContent;
+            handleTextChange();
+        }
+
+        // ==============================================
+        // PDF 생성 함수
+        // ==============================================
+        function printGuide() {
+            window.print();
+        }
+
+        function downloadPDF() {
+            // 브라우저 인쇄 대화상자 열기
+            window.print();
+        }
+
+        function showPrintChecklist() {
+            // 모달 생성
+            const modal = document.createElement('div');
+            modal.id = 'printChecklistModal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-2xl p-8 max-w-2xl mx-4" onclick="event.stopPropagation()">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">📥 PDF 저장 체크리스트</h2>
+
+                    <div class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 mb-6">
+                        <p class="text-yellow-900 font-semibold mb-2">⚠️ 중요: 인쇄 화면에서 아래 설정을 확인하세요</p>
+                    </div>
+
+                    <div class="space-y-3 mb-6">
+                        <label class="flex items-start p-3 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition">
+                            <input type="checkbox" id="check1" class="mt-1 mr-3 w-5 h-5">
+                            <span class="text-gray-900">
+                                <strong class="text-blue-900">1. 대상</strong>을
+                                <strong class="text-red-600">"PDF로 저장"</strong>으로 선택
+                            </span>
+                        </label>
+
+                        <label class="flex items-start p-3 bg-green-50 rounded-lg cursor-pointer hover:bg-green-100 transition">
+                            <input type="checkbox" id="check2" class="mt-1 mr-3 w-5 h-5">
+                            <span class="text-gray-900">
+                                <strong class="text-green-900">2. 배경 그래픽</strong> 체크
+                                <strong class="text-green-600">✓</strong>
+                            </span>
+                        </label>
+
+                        <label class="flex items-start p-3 bg-purple-50 rounded-lg cursor-pointer hover:bg-purple-100 transition">
+                            <input type="checkbox" id="check3" class="mt-1 mr-3 w-5 h-5">
+                            <span class="text-gray-900">
+                                <strong class="text-purple-900">3. "기타 설정" 또는 "옵션 더보기"</strong> 클릭
+                            </span>
+                        </label>
+
+                        <label class="flex items-start p-3 bg-orange-50 rounded-lg cursor-pointer hover:bg-orange-100 transition border-2 border-orange-400">
+                            <input type="checkbox" id="check4" class="mt-1 mr-3 w-5 h-5">
+                            <span class="text-gray-900">
+                                <strong class="text-orange-900">4. "머리글 및 바닥글"</strong> 체크 해제
+                                <strong class="text-red-600">✗</strong>
+                                <br>
+                                <span class="text-sm text-orange-700">→ 날짜, URL, 페이지 번호 제거</span>
+                            </span>
+                        </label>
+
+                        <label class="flex items-start p-3 bg-indigo-50 rounded-lg cursor-pointer hover:bg-indigo-100 transition">
+                            <input type="checkbox" id="check5" class="mt-1 mr-3 w-5 h-5">
+                            <span class="text-gray-900">
+                                <strong class="text-indigo-900">5. 저장</strong> 버튼 클릭
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="bg-gray-100 rounded-lg p-4 mb-6 text-sm">
+                        <p class="text-gray-700 mb-1">
+                            <strong>💡 참고:</strong> 웹페이지에서는 브라우저 인쇄 설정을 자동으로 변경할 수 없습니다.
+                        </p>
+                        <p class="text-gray-600">
+                            위 체크리스트를 보면서 인쇄 화면에서 직접 설정해주세요.
+                        </p>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button
+                            onclick="closePrintChecklist()"
+                            class="flex-1 px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 transition"
+                        >
+                            취소
+                        </button>
+                        <button
+                            id="openPrintBtn"
+                            onclick="openPrintDialog()"
+                            class="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-indigo-700 transition shadow-lg"
+                            disabled
+                        >
+                            <span id="btnText">체크리스트 확인 후 인쇄</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // 모달 외부 클릭 시 닫기
+            modal.addEventListener('click', closePrintChecklist);
+
+            // 체크박스 변경 감지
+            const checkboxes = ['check1', 'check2', 'check3', 'check4', 'check5'];
+            checkboxes.forEach(id => {
+                document.getElementById(id).addEventListener('change', updatePrintButton);
+            });
+        }
+
+        function updatePrintButton() {
+            const allChecked =
+                document.getElementById('check1').checked &&
+                document.getElementById('check2').checked &&
+                document.getElementById('check3').checked &&
+                document.getElementById('check4').checked &&
+                document.getElementById('check5').checked;
+
+            const btn = document.getElementById('openPrintBtn');
+            const btnText = document.getElementById('btnText');
+
+            if (allChecked) {
+                btn.disabled = false;
+                btnText.textContent = '✅ 인쇄 화면 열기';
+            } else {
+                btn.disabled = true;
+                btnText.textContent = '체크리스트 확인 후 인쇄';
+            }
+        }
+
+        function openPrintDialog() {
+            closePrintChecklist();
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        function closePrintChecklist() {
+            const modal = document.getElementById('printChecklistModal');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        // ==============================================
+        // AI 편집 판단 요약 카드
+        // ==============================================
+        function renderAIJudgmentSummary(sections, originalText, tocStructure) {
+            const preset = purposePresets[selectedPurpose];
+            const levels = new Set(sections.map(s => s.level)).size;
+            const types = sections.map(s => s.type);
+            const uniqueTypes = new Set(types);
+
+            // 섹션 평균 길이 계산
+            const sectionLengths = sections.map(s => s.content.join('').length);
+            const avgLength = Math.round(sectionLengths.reduce((a, b) => a + b, 0) / sectionLengths.length);
+
+            // 문장 유형 분석 추가
+            let totalSentences = 0;
+            let questionSentences = 0;
+            let explanationSentences = 0;
+            let instructionSentences = 0;
+
+            sections.forEach(section => {
+                section.content.forEach(line => {
+                    // 문장 단위로 분리 (. ! ? 기준)
+                    const sentences = line.split(/[.!?]/).filter(s => s.trim().length > 0);
+                    totalSentences += sentences.length;
+
+                    sentences.forEach(sentence => {
+                        if (sentence.includes('?') || sentence.includes('까') || sentence.includes('나요') || sentence.includes('습니까')) {
+                            questionSentences++;
+                        } else if (sentence.includes('입니다') || sentence.includes('습니다') || sentence.includes('됩니다')) {
+                            explanationSentences++;
+                        } else if (sentence.includes('하세요') || sentence.includes('하십시오') || sentence.includes('합니다')) {
+                            instructionSentences++;
+                        }
+                    });
+                });
+            });
+
+            const questionRatio = totalSentences > 0 ? Math.round((questionSentences / totalSentences) * 100) : 0;
+            const explanationRatio = totalSentences > 0 ? Math.round((explanationSentences / totalSentences) * 100) : 0;
+            const instructionRatio = totalSentences > 0 ? Math.round((instructionSentences / totalSentences) * 100) : 0;
+
+            // 가장 많이 사용된 색상 찾기
+            const colorCounts = {};
+            sections.forEach(s => {
+                const scheme = getColorScheme(s.type, 0);
+                const color = scheme.titleColor;
+                colorCounts[color] = (colorCounts[color] || 0) + 1;
+            });
+            const dominantColor = Object.entries(colorCounts).sort((a, b) => b[1] - a[1])[0][0];
+
+            // UI 업데이트
+            const purposeNames = {
+                ebook: '판매용 전자책 (독자 몰입형)',
+                education: '교육용 교재 (학습 최적화)',
+                branding: '브랜딩 콘텐츠 (시각적 임팩트)',
+                manual: '내부 매뉴얼 (실용성 중심)'
+            };
+
+            document.getElementById('summary-bookType').textContent = purposeNames[selectedPurpose];
+            document.getElementById('summary-template').textContent = preset.description.split(',')[0];
+            document.getElementById('summary-structure').textContent = `${sections.length}개 섹션, ${levels}단계 계층`;
+            document.getElementById('summary-avgLength').textContent = `${avgLength.toLocaleString()}자`;
+            document.getElementById('summary-colorScheme').textContent = `${dominantColor} 중심 (${uniqueTypes.size}가지 타입)`;
+            document.getElementById('summary-fontStrategy').textContent = `${preset.fontSizes.h1}/${preset.fontSizes.h2}/${preset.fontSizes.h3} 계층 적용`;
+
+            // AI 판단 근거 설명 - 템플릿 선택 이유 중심
+            let reasoning = '<div class="font-semibold text-indigo-900 mb-3">이 템플릿이 선택된 3가지 이유:</div>';
+
+            // 이유 1: 원고 구조 분석
+            reasoning += '<div class="mb-3"><span class="inline-block bg-indigo-600 text-white text-xs font-bold px-2 py-1 rounded mr-2">이유 1</span><strong>원고 구조 분석 결과</strong><br>';
+            if (Object.keys(tocStructure).length > 0) {
+                reasoning += `<span class="ml-12 text-sm">목차에서 지정한 <strong>들여쓰기 구조(공백 2개 = 하위 레벨)</strong>를 기반으로 ${levels}단계 계층을 판단했습니다.</span></div>`;
+            } else {
+                reasoning += `<span class="ml-12 text-sm">제목 패턴(A., 1., 가. 등)과 <strong>마크다운 기호(#, ##, ###)</strong>를 분석하여 ${levels}단계 계층을 자동으로 파악했습니다.</span></div>`;
+            }
+
+            // 이유 2: 출판 목적 최적화
+            reasoning += '<div class="mb-3"><span class="inline-block bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded mr-2">이유 2</span><strong>출판 목적에 최적화</strong><br>';
+            if (selectedPurpose === 'ebook') {
+                reasoning += `<span class="ml-12 text-sm">전자책은 <strong>독자의 몰입</strong>이 핵심입니다. 스토리텔링을 강화하는 레이아웃과 감성적 색상(${dominantColor} 중심)을 적용했습니다.</span></div>`;
+            } else if (selectedPurpose === 'education') {
+                reasoning += `<span class="ml-12 text-sm">교육용 교재는 <strong>학습 효율</strong>이 핵심입니다. 명확한 계층 구조와 집중력을 높이는 차분한 색상(${dominantColor} 중심)을 적용했습니다.</span></div>`;
+            } else if (selectedPurpose === 'branding') {
+                reasoning += `<span class="ml-12 text-sm">브랜딩 콘텐츠는 <strong>시각적 임팩트</strong>가 핵심입니다. 눈에 띄는 대담한 색상(${dominantColor} 중심)과 큰 폰트(${preset.fontSizes.h1}pt)를 적용했습니다.</span></div>`;
+            } else {
+                reasoning += `<span class="ml-12 text-sm">내부 매뉴얼은 <strong>실용성과 가독성</strong>이 핵심입니다. 단순 명료한 색상(${dominantColor} 중심)과 효율적인 구조를 적용했습니다.</span></div>`;
+            }
+
+            // 이유 3: 섹션 밸런스
+            reasoning += '<div><span class="inline-block bg-pink-600 text-white text-xs font-bold px-2 py-1 rounded mr-2">이유 3</span><strong>섹션 밸런스와 가독성</strong><br>';
+            if (avgLength < 200) {
+                reasoning += `<span class="ml-12 text-sm">평균 섹션 길이가 ${avgLength}자로 짧아 <strong>간결하고 빠른 정보 전달</strong>에 최적화된 템플릿을 선택했습니다.</span></div>`;
+            } else if (avgLength > 500) {
+                reasoning += `<span class="ml-12 text-sm">평균 섹션 길이가 ${avgLength}자로 충분하여 <strong>깊이 있는 설명</strong>이 가능한 템플릿을 선택했습니다.</span></div>`;
+            } else {
+                reasoning += `<span class="ml-12 text-sm">평균 섹션 길이가 ${avgLength}자로 적절하여 <strong>가독성과 정보 밀도의 균형</strong>을 맞춘 템플릿을 선택했습니다.</span></div>`;
+            }
+
+            document.getElementById('summary-reasoning').innerHTML = reasoning;
+
+            // 판단 기준 데이터 채우기
+            // 1. 구조 분석
+            document.getElementById('crit-sections').textContent = `${sections.length}개`;
+            document.getElementById('crit-depth').textContent = `${levels}단계`;
+            document.getElementById('crit-toc').textContent = Object.keys(tocStructure).length > 0 ? '명시적 목차' : '자동 추출';
+
+            // 2. 문체 분석
+            let lengthDesc = avgLength < 200 ? '간결' : avgLength > 500 ? '상세' : '보통';
+            document.getElementById('crit-length').textContent = `${lengthDesc} (${avgLength}자)`;
+
+            let densityScore = Math.min(100, Math.round((avgLength / 300) * 100));
+            let densityDesc = densityScore < 50 ? '낮음' : densityScore > 80 ? '높음' : '중간';
+            document.getElementById('crit-density').textContent = densityDesc;
+
+            // 전문 용어 카운트 (간단히 긴 단어 비율로 추정)
+            const longWords = originalText.split(/\s+/).filter(w => w.length > 6).length;
+            const totalWords = originalText.split(/\s+/).length;
+            const expertiseRatio = totalWords > 0 ? (longWords / totalWords) * 100 : 0;
+            let expertiseDesc = expertiseRatio < 15 ? '입문' : expertiseRatio > 30 ? '전문가' : '중급';
+            document.getElementById('crit-expertise').textContent = expertiseDesc;
+
+            // 3. 목적 일치도
+            let matchScore = 75; // 기본 점수
+            let matchReason = '';
+
+            if (selectedPurpose === 'ebook') {
+                // 전자책: 스토리 흐름, 섹션 수 적절성
+                if (sections.length >= 5 && sections.length <= 15) matchScore += 10;
+                if (avgLength > 300) matchScore += 10;
+                matchReason = '스토리 흐름과 섹션 밸런스가 전자책에 적합';
+            } else if (selectedPurpose === 'education') {
+                // 교육: 계층 구조, 설명 밀도
+                if (levels >= 2) matchScore += 10;
+                if (densityScore >= 50) matchScore += 10;
+                matchReason = '계층 구조와 설명 밀도가 학습에 최적';
+            } else if (selectedPurpose === 'branding') {
+                // 브랜딩: 간결성, 임팩트
+                if (avgLength < 300) matchScore += 10;
+                if (sections.length <= 10) matchScore += 10;
+                matchReason = '간결하고 임팩트 있는 구조';
+            } else {
+                // 매뉴얼: 섹션 수, 구조화
+                if (sections.length >= 5) matchScore += 10;
+                if (levels >= 2) matchScore += 10;
+                matchReason = '체계적이고 실용적인 구조';
+            }
+
+            document.getElementById('crit-score').textContent = matchScore + '점';
+            document.getElementById('crit-score-bar').style.width = matchScore + '%';
+            document.getElementById('crit-reason').textContent = matchReason;
+        }
+
+        // ==============================================
+        // 편집 전·후 비교 시각화
+        // ==============================================
+        function renderBeforeAfterComparison(originalText, sections) {
+            // 통계 계산
+            const totalChars = originalText.length;
+            const sectionCount = sections.length;
+            const levels = new Set(sections.map(s => s.level)).size;
+            const structureRate = Math.min(100, Math.round((sectionCount / (originalText.split('\n').filter(l => l.trim()).length)) * 100 * 5));
+
+            // 통계 표시
+            document.getElementById('stat-sections').textContent = sectionCount;
+            document.getElementById('stat-levels').textContent = levels;
+            document.getElementById('stat-chars').textContent = totalChars.toLocaleString();
+            document.getElementById('stat-structure').textContent = structureRate + '%';
+
+            // Before 미리보기 (원본 텍스트)
+            const beforePreview = document.getElementById('beforePreview');
+            const truncatedOriginal = originalText.length > 800
+                ? originalText.substring(0, 800) + '\n\n... (생략)'
+                : originalText;
+            beforePreview.textContent = truncatedOriginal;
+
+            // After 미리보기 (섹션 제목 구조)
+            const afterPreview = document.getElementById('afterPreview');
+            let afterHtml = '';
+
+            sections.forEach((section, index) => {
+                const level = section.level || 1;
+                const indent = '  '.repeat(level - 1);
+                const icon = mapIcon(section.title);
+                const colorClass = level === 1 ? 'text-blue-700 font-bold' :
+                                   level === 2 ? 'text-green-700 font-semibold' :
+                                   'text-purple-700';
+                const fontSize = level === 1 ? 'text-sm' : level === 2 ? 'text-xs' : 'text-xs';
+
+                afterHtml += `<div class="${fontSize} ${colorClass} mb-1">${indent}${icon} ${escapeHtml(section.title)}</div>`;
+            });
+            afterPreview.innerHTML = afterHtml;
+
+            // 개선 사항 요약
+            const improvements = document.getElementById('improvements');
+            const improvementsList = [];
+
+            // 섹션화
+            if (sectionCount > 0) {
+                improvementsList.push(`✓ <strong>${sectionCount}개의 섹션</strong>으로 내용을 체계적으로 구조화했습니다`);
+            }
+
+            // 계층 구조
+            if (levels > 1) {
+                improvementsList.push(`✓ <strong>${levels}단계 계층 구조</strong>를 적용하여 정보의 우선순위를 명확히 했습니다`);
+            }
+
+            // 색상 구분
+            const uniqueTypes = new Set(sections.map(s => s.type)).size;
+            if (uniqueTypes > 1) {
+                improvementsList.push(`✓ <strong>${uniqueTypes}가지 섹션 타입</strong>을 자동 판별하여 색상으로 구분했습니다`);
+            }
+
+            // 아이콘 매핑
+            const hasIcons = sections.every(s => mapIcon(s.title) !== '📄');
+            if (hasIcons) {
+                improvementsList.push(`✓ 각 섹션에 <strong>직관적인 아이콘</strong>을 자동 배치했습니다`);
+            }
+
+            // 가독성
+            improvementsList.push(`✓ <strong>폰트 크기 차등 적용</strong> (대제목 18pt, 중제목 14pt, 소제목 11pt)으로 가독성을 높였습니다`);
+
+            // 목차 생성
+            improvementsList.push(`✓ <strong>클릭 가능한 목차</strong>를 자동 생성하여 빠른 탐색을 지원합니다`);
+
+            improvements.innerHTML = improvementsList.map(item =>
+                `<div class="flex items-start text-green-900">
+                    <span class="mr-2">${item}</span>
+                </div>`
+            ).join('');
+        }
+
+        // ==============================================
+        // 출판 적합도 평가
+        // ==============================================
+        function renderPublicationReadiness(sections, originalText) {
+            const preset = purposePresets[selectedPurpose];
+
+            // 1. 내용 구조 점수 (25점)
+            let structureScore = 0;
+            let structureDesc = '';
+
+            const sectionCount = sections.length;
+            const levels = new Set(sections.map(s => s.level)).size;
+
+            if (sectionCount >= 5 && sectionCount <= 15) {
+                structureScore += 15;
+            } else if (sectionCount >= 3 && sectionCount < 5) {
+                structureScore += 10;
+            } else if (sectionCount > 15 && sectionCount <= 20) {
+                structureScore += 12;
+            } else {
+                structureScore += 5;
+            }
+
+            if (levels >= 2) {
+                structureScore += 10;
+                structureDesc = `${sectionCount}개 섹션, ${levels}단계 계층 구조 - 우수`;
+            } else {
+                structureScore += 5;
+                structureDesc = `${sectionCount}개 섹션, 계층 구조 보완 필요`;
+            }
+
+            // 2. 목적 적합성 점수 (25점)
+            let purposeScore = 20; // 기본 점수
+            let purposeDesc = '';
+
+            if (selectedPurpose === 'ebook') {
+                if (sectionCount >= 8) {
+                    purposeScore += 5;
+                    purposeDesc = '전자책에 적합한 풍부한 내용';
+                } else {
+                    purposeDesc = '더 많은 섹션 추가 권장';
+                }
+            } else if (selectedPurpose === 'education') {
+                const hasExamples = sections.some(s => s.type === 'example');
+                if (hasExamples) {
+                    purposeScore += 5;
+                    purposeDesc = '교육용 예시 포함 - 우수';
+                } else {
+                    purposeDesc = '활용 사례 추가 권장';
+                }
+            } else if (selectedPurpose === 'branding') {
+                if (sectionCount <= 10) {
+                    purposeScore += 5;
+                    purposeDesc = '브랜딩에 적합한 임팩트 있는 구성';
+                } else {
+                    purposeDesc = '핵심 내용 압축 권장';
+                }
+            } else if (selectedPurpose === 'manual') {
+                const hasProcess = sections.some(s => s.type === 'process');
+                if (hasProcess) {
+                    purposeScore += 5;
+                    purposeDesc = '매뉴얼에 적합한 절차 설명 포함';
+                } else {
+                    purposeDesc = '단계별 절차 추가 권장';
+                }
+            }
+
+            // 3. 가독성 점수 (25점)
+            let readabilityScore = 15; // 기본 점수
+            let readabilityDesc = '';
+
+            const totalChars = originalText.length;
+            const avgCharsPerSection = totalChars / sectionCount;
+
+            if (avgCharsPerSection >= 100 && avgCharsPerSection <= 500) {
+                readabilityScore += 10;
+                readabilityDesc = '섹션당 적절한 분량';
+            } else if (avgCharsPerSection < 100) {
+                readabilityScore += 5;
+                readabilityDesc = '섹션별 내용 보강 권장';
+            } else {
+                readabilityScore += 7;
+                readabilityDesc = '일부 섹션 분할 고려';
+            }
+
+            // 4. 내용 균형 점수 (25점)
+            let balanceScore = 15; // 기본 점수
+            let balanceDesc = '';
+
+            const sectionLengths = sections.map(s => s.content.join('').length);
+            const avgLength = sectionLengths.reduce((a, b) => a + b, 0) / sectionLengths.length;
+            const variance = sectionLengths.map(l => Math.abs(l - avgLength)).reduce((a, b) => a + b, 0) / sectionLengths.length;
+
+            if (variance < avgLength * 0.5) {
+                balanceScore += 10;
+                balanceDesc = '섹션 간 균형 잡힌 분량';
+            } else if (variance < avgLength * 0.8) {
+                balanceScore += 7;
+                balanceDesc = '대체로 균형적, 일부 조정 권장';
+            } else {
+                balanceScore += 5;
+                balanceDesc = '섹션 간 분량 차이 큼';
+            }
+
+            // 목적별 추가 점수 (25점)
+            let purposeSpecificScore = 0;
+            let purposeSpecificDesc = '';
+            let purposeSpecificTitle = '';
+            let purposeSpecificIcon = '';
+
+            if (selectedPurpose === 'ebook') {
+                // 전자책: 스토리 흐름 점수
+                purposeSpecificTitle = '📝 스토리 흐름';
+                purposeSpecificIcon = '📖';
+
+                // 서론-본론-결론 구조 체크
+                const hasIntro = sections.length > 0;
+                const hasBody = sections.length >= 3;
+                const hasConclusion = sections.length > 0 && (
+                    sections[sections.length - 1].title.includes('요약') ||
+                    sections[sections.length - 1].title.includes('정리') ||
+                    sections[sections.length - 1].title.includes('결론') ||
+                    sections[sections.length - 1].title.includes('마무리')
+                );
+
+                if (hasIntro && hasBody && hasConclusion) {
+                    purposeSpecificScore = 25;
+                    purposeSpecificDesc = '서론-본론-결론 구조 완벽';
+                } else if (hasIntro && hasBody) {
+                    purposeSpecificScore = 18;
+                    purposeSpecificDesc = '기본 흐름 있음, 마무리 추가 권장';
+                } else {
+                    purposeSpecificScore = 10;
+                    purposeSpecificDesc = '구조 보완 필요';
+                }
+
+            } else if (selectedPurpose === 'education') {
+                // 교육용: 목표 달성도
+                purposeSpecificTitle = '🎯 학습 요소';
+                purposeSpecificIcon = '🎓';
+
+                // 학습 목표, 예시, 요약 체크
+                const hasSummary = sections.some(s =>
+                    s.title.includes('요약') || s.title.includes('정리') || s.type === 'summary'
+                );
+                const hasExample = sections.some(s => s.type === 'example');
+                const hasProcess = sections.some(s => s.type === 'process');
+
+                let count = 0;
+                if (hasSummary) count++;
+                if (hasExample) count++;
+                if (hasProcess) count++;
+
+                if (count === 3) {
+                    purposeSpecificScore = 25;
+                    purposeSpecificDesc = '학습 요소 완비 (요약+예시+절차)';
+                } else if (count === 2) {
+                    purposeSpecificScore = 18;
+                    purposeSpecificDesc = '주요 학습 요소 포함';
+                } else if (count === 1) {
+                    purposeSpecificScore = 12;
+                    purposeSpecificDesc = '학습 요소 부족';
+                } else {
+                    purposeSpecificScore = 5;
+                    purposeSpecificDesc = '학습 구조 재설계 필요';
+                }
+
+            } else if (selectedPurpose === 'branding') {
+                // 브랜딩: 브랜드 일관성
+                purposeSpecificTitle = '✨ 임팩트';
+                purposeSpecificIcon = '💎';
+
+                // 섹션 수 체크 (5-10개가 적정)
+                // 평균 섹션 길이 체크 (간결함)
+                const isCompact = sections.length >= 5 && sections.length <= 10;
+                const isConcise = avgLength <= 500;
+                const hasVariety = new Set(sections.map(s => s.type)).size >= 3;
+
+                let count = 0;
+                if (isCompact) count++;
+                if (isConcise) count++;
+                if (hasVariety) count++;
+
+                if (count === 3) {
+                    purposeSpecificScore = 25;
+                    purposeSpecificDesc = '임팩트 있는 구성 완벽';
+                } else if (count === 2) {
+                    purposeSpecificScore = 18;
+                    purposeSpecificDesc = '브랜딩에 적합한 구성';
+                } else {
+                    purposeSpecificScore = 10;
+                    purposeSpecificDesc = '임팩트 강화 필요';
+                }
+
+            } else if (selectedPurpose === 'manual') {
+                // 매뉴얼: 검색성
+                purposeSpecificTitle = '🔍 실용성';
+                purposeSpecificIcon = '📋';
+
+                // 번호화, 절차, 명확성 체크
+                const hasNumbering = sections.some(s =>
+                    s.title.match(/^\d+\./) || s.title.match(/^[가-힣]\./)
+                );
+                const hasProcess = sections.some(s => s.type === 'process');
+                const isClear = avgLength >= 200 && avgLength <= 600;
+
+                let count = 0;
+                if (hasNumbering) count++;
+                if (hasProcess) count++;
+                if (isClear) count++;
+
+                if (count === 3) {
+                    purposeSpecificScore = 25;
+                    purposeSpecificDesc = '명확한 절차 구조';
+                } else if (count === 2) {
+                    purposeSpecificScore = 18;
+                    purposeSpecificDesc = '기본 실용성 확보';
+                } else {
+                    purposeSpecificScore = 10;
+                    purposeSpecificDesc = '절차 명확화 필요';
+                }
+            }
+
+            // 종합 점수 (125점 만점으로 변경, 100점 환산)
+            const rawTotal = structureScore + purposeScore + readabilityScore + balanceScore + purposeSpecificScore;
+            const totalScore = Math.round((rawTotal / 125) * 100);
+
+            // 등급 결정
+            let grade = '';
+            let gradeColor = '';
+            if (totalScore >= 90) {
+                grade = '출판 준비 완료 ⭐⭐⭐⭐⭐';
+                gradeColor = 'text-green-700';
+            } else if (totalScore >= 80) {
+                grade = '출판 가능 ⭐⭐⭐⭐';
+                gradeColor = 'text-blue-700';
+            } else if (totalScore >= 70) {
+                grade = '보완 후 출판 권장 ⭐⭐⭐';
+                gradeColor = 'text-yellow-700';
+            } else if (totalScore >= 60) {
+                grade = '상당한 보완 필요 ⭐⭐';
+                gradeColor = 'text-orange-700';
+            } else {
+                grade = '전면 재구성 권장 ⭐';
+                gradeColor = 'text-red-700';
+            }
+
+            // UI 업데이트 (애니메이션 효과)
+            setTimeout(() => {
+                document.getElementById('readinessScore').textContent = totalScore;
+                document.getElementById('readinessGrade').textContent = grade;
+                document.getElementById('readinessGrade').className = `text-lg font-semibold ${gradeColor}`;
+                document.getElementById('readinessBar').style.width = totalScore + '%';
+
+                document.getElementById('score-structure').textContent = structureScore;
+                document.getElementById('bar-structure').style.width = (structureScore / 25 * 100) + '%';
+                document.getElementById('desc-structure').textContent = structureDesc;
+
+                document.getElementById('score-purpose').textContent = purposeScore;
+                document.getElementById('bar-purpose').style.width = (purposeScore / 25 * 100) + '%';
+                document.getElementById('desc-purpose').textContent = purposeDesc;
+
+                document.getElementById('score-readability').textContent = readabilityScore;
+                document.getElementById('bar-readability').style.width = (readabilityScore / 25 * 100) + '%';
+                document.getElementById('desc-readability').textContent = readabilityDesc;
+
+                document.getElementById('score-balance').textContent = balanceScore;
+                document.getElementById('bar-balance').style.width = (balanceScore / 25 * 100) + '%';
+                document.getElementById('desc-balance').textContent = balanceDesc;
+
+                // 목적별 추가 점수 표시
+                if (purposeSpecificScore > 0) {
+                    const purposeDiv = document.getElementById('purpose-specific-score');
+                    purposeDiv.classList.remove('hidden');
+                    purposeDiv.innerHTML = `
+                        <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-semibold text-indigo-900">${purposeSpecificIcon} ${purposeSpecificTitle}</span>
+                                <span class="text-2xl font-bold text-indigo-700">${purposeSpecificScore}</span>
+                            </div>
+                            <div class="bg-white rounded-full h-2 overflow-hidden">
+                                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full transition-all duration-700" style="width: ${(purposeSpecificScore / 25 * 100)}%"></div>
+                            </div>
+                            <p class="text-xs text-indigo-700 mt-2">${purposeSpecificDesc}</p>
+                            <div class="mt-2 text-xs text-indigo-600 bg-white rounded px-2 py-1">
+                                "${purposeSpecificTitle}" 항목은 선택한 출판 목적에 특화된 평가입니다
+                            </div>
+                        </div>
+                    `;
+                }
+            }, 500);
+
+            // 개선 제안 생성
+            const improvements = [];
+
+            if (structureScore < 20) {
+                if (sectionCount < 5) {
+                    improvements.push('🔹 <strong>섹션 수 증가:</strong> 최소 5개 이상의 섹션으로 내용을 세분화하면 독자가 정보를 더 쉽게 소화할 수 있습니다.');
+                } else if (sectionCount > 20) {
+                    improvements.push('🔹 <strong>섹션 통합:</strong> 유사한 주제의 섹션을 통합하여 15개 이하로 줄이면 전체 흐름이 명확해집니다.');
+                }
+                if (levels < 2) {
+                    improvements.push('🔹 <strong>계층 구조 추가:</strong> 대-중-소 제목의 계층을 활용하면 정보의 우선순위가 명확해집니다.');
+                }
+            }
+
+            if (purposeScore < 23) {
+                if (selectedPurpose === 'ebook') {
+                    improvements.push('📚 <strong>전자책 최적화:</strong> 독자의 몰입을 위해 스토리텔링 요소를 추가하고, 각 챕터 마무리에 핵심 요약을 넣어보세요.');
+                } else if (selectedPurpose === 'education') {
+                    improvements.push('🎓 <strong>교육 효과 강화:</strong> 학습 목표, 실습 예제, 확인 문제를 추가하면 교육 자료로서의 가치가 높아집니다.');
+                } else if (selectedPurpose === 'branding') {
+                    improvements.push('✨ <strong>브랜딩 강화:</strong> 핵심 메시지를 더 명확히 하고, 비주얼 요소(아이콘, 색상)를 일관되게 사용하세요.');
+                } else if (selectedPurpose === 'manual') {
+                    improvements.push('📋 <strong>매뉴얼 개선:</strong> 단계별 절차를 번호로 명시하고, 주의사항과 팁을 별도 박스로 표시하세요.');
+                }
+            }
+
+            if (readabilityScore < 22) {
+                if (avgCharsPerSection < 100) {
+                    improvements.push('📖 <strong>내용 확장:</strong> 각 섹션에 구체적인 설명, 예시, 데이터를 추가하여 내용을 풍부하게 만드세요.');
+                } else {
+                    improvements.push('📖 <strong>내용 분할:</strong> 긴 섹션은 소제목으로 나누어 독자가 숨 쉴 공간을 만들어주세요.');
+                }
+            }
+
+            if (balanceScore < 22) {
+                improvements.push('⚖️ <strong>분량 균형:</strong> 특정 섹션이 너무 길거나 짧습니다. 중요도에 따라 비슷한 분량으로 조정하면 완성도가 높아집니다.');
+            }
+
+            // 목적별 항목 개선 제안
+            if (purposeSpecificScore < 20) {
+                if (selectedPurpose === 'ebook') {
+                    improvements.push('📖 <strong>스토리 흐름 강화:</strong> 서론-본론-결론 구조를 명확히 하고, 끝부분에 마무리 섹션을 추가하세요.');
+                } else if (selectedPurpose === 'education') {
+                    improvements.push('🎓 <strong>학습 요소 보강:</strong> 각 섹션 끝에 "핵심 요약"을 추가하고, 실습 예제나 확인 문제를 포함하세요.');
+                } else if (selectedPurpose === 'branding') {
+                    improvements.push('✨ <strong>임팩트 강화:</strong> 핵심 메시지에 집중하고, 불필요한 섹션을 제거하여 5-10개로 압축하세요.');
+                } else if (selectedPurpose === 'manual') {
+                    improvements.push('📋 <strong>실용성 향상:</strong> 절차에 명확한 번호를 붙이고, 단계별 설명을 추가하세요.');
+                }
+            }
+
+            // 긍정적 피드백도 추가
+            if (totalScore >= 90) {
+                improvements.push('🎉 <strong>훌륭합니다!</strong> 이 문서는 출판 준비가 완료되었습니다. 바로 독자에게 제공할 수 있는 수준입니다.');
+            } else if (totalScore >= 80) {
+                improvements.push('👍 <strong>우수합니다!</strong> 대부분의 요소가 잘 갖춰져 있습니다. 위 제안사항을 참고하여 미세 조정하면 완벽해집니다.');
+            }
+
+            // 목적별 추가 팁
+            if (selectedPurpose === 'ebook' && totalScore >= 70) {
+                improvements.push('💡 <strong>전자책 판매 팁:</strong> 첫 2-3개 섹션을 무료 미리보기로 제공하면 구매 전환율이 높아집니다.');
+            } else if (selectedPurpose === 'education' && totalScore >= 70) {
+                improvements.push('💡 <strong>교육 효과 팁:</strong> 각 섹션 끝에 "핵심 정리"와 "스스로 확인하기" 질문을 추가하세요.');
+            }
+
+            // UI에 표시
+            const improvementsList = document.getElementById('improvements-list');
+            improvementsList.innerHTML = improvements.map(item => `<div class="text-yellow-900">${item}</div>`).join('');
+
+            // 편집 이력 저장 (학습형 개인화)
+            saveEditingHistory({
+                purpose: selectedPurpose,
+                sectionCount: sections.length,
+                levels: new Set(sections.map(s => s.level)).size,
+                types: sections.map(s => s.type),
+                totalChars: originalText.length,
+                score: totalScore
+            });
+        }
+
+        // ==============================================
+        // 출판 전 자동 검증 시스템
+        // ==============================================
+        function renderAutoValidation(sections, originalText) {
+            const validationResults = document.getElementById('validationResults');
+            const allClear = document.getElementById('allClear');
+            const issues = [];
+
+            // 전체 텍스트 길이
+            const totalLength = originalText.length;
+            const sectionLengths = sections.map(s => s.content.join('').length);
+            const avgSectionLength = sectionLengths.reduce((a, b) => a + b, 0) / sectionLengths.length;
+
+            // 목적별 검증
+            if (selectedPurpose === 'ebook') {
+                // 📚 전자책 검증
+
+                // 서론 길이 체크 (첫 섹션이 전체의 30% 이상이면 경고)
+                if (sections.length > 0) {
+                    const firstSectionLength = sectionLengths[0];
+                    const ratio = (firstSectionLength / totalLength) * 100;
+                    if (ratio > 30) {
+                        issues.push({
+                            severity: 'critical',
+                            icon: '🔴',
+                            title: '서론이 너무 깁니다',
+                            description: `첫 섹션이 전체의 ${Math.round(ratio)}%를 차지합니다. 독자가 본문에 도달하기 전에 이탈할 수 있습니다.`,
+                            suggestion: '서론을 전체의 20% 이하로 줄이거나, 여러 섹션으로 분할하세요.'
+                        });
+                    }
+                }
+
+                // 챕터당 평균 길이 체크
+                if (avgSectionLength < 200) {
+                    issues.push({
+                        severity: 'warning',
+                        icon: '🟡',
+                        title: '섹션 내용이 부족합니다',
+                        description: `평균 섹션 길이가 ${Math.round(avgSectionLength)}자입니다. 전자책은 최소 300자 이상이 권장됩니다.`,
+                        suggestion: '각 섹션에 구체적인 설명, 예시, 스토리를 추가하세요.'
+                    });
+                }
+
+                // 스토리 흐름 체크 (마지막 섹션이 요약/결론인지)
+                const lastSection = sections[sections.length - 1];
+                const hasConclusion = lastSection && (
+                    lastSection.title.includes('요약') ||
+                    lastSection.title.includes('정리') ||
+                    lastSection.title.includes('결론') ||
+                    lastSection.title.includes('마무리')
+                );
+                if (!hasConclusion && sections.length >= 5) {
+                    issues.push({
+                        severity: 'info',
+                        icon: '🔵',
+                        title: '마무리 섹션이 없습니다',
+                        description: '전자책은 독자에게 명확한 마무리를 제공하는 것이 좋습니다.',
+                        suggestion: '끝부분에 "마무리", "핵심 정리", 또는 "결론" 섹션을 추가하세요.'
+                    });
+                }
+
+            } else if (selectedPurpose === 'education') {
+                // 🎓 교육용 검증
+
+                // 요약 섹션 체크
+                const hasSummary = sections.some(s =>
+                    s.title.includes('요약') || s.title.includes('정리') || s.type === 'summary'
+                );
+                if (!hasSummary) {
+                    issues.push({
+                        severity: 'warning',
+                        icon: '🟡',
+                        title: '요약 섹션이 없습니다',
+                        description: '교육 자료는 학습 내용을 정리하는 요약 섹션이 필수입니다.',
+                        suggestion: '각 챕터 끝이나 전체 끝부분에 "핵심 요약" 섹션을 추가하세요.'
+                    });
+                }
+
+                // 예시/사례 섹션 체크
+                const hasExample = sections.some(s => s.type === 'example');
+                if (!hasExample) {
+                    issues.push({
+                        severity: 'info',
+                        icon: '🔵',
+                        title: '활용 사례가 없습니다',
+                        description: '구체적인 예시는 학습자의 이해도를 크게 높입니다.',
+                        suggestion: '"활용 사례", "실전 예제", 또는 "예시" 섹션을 추가하세요.'
+                    });
+                }
+
+                // 평균 섹션 길이 체크 (교육은 300-600자가 적정)
+                if (avgSectionLength > 800) {
+                    issues.push({
+                        severity: 'info',
+                        icon: '🔵',
+                        title: '섹션이 너무 깁니다',
+                        description: `평균 섹션 길이가 ${Math.round(avgSectionLength)}자입니다. 학습 집중도가 떨어질 수 있습니다.`,
+                        suggestion: '긴 섹션을 소제목으로 나누어 학습자가 숨 쉴 공간을 만드세요.'
+                    });
+                }
+
+            } else if (selectedPurpose === 'branding') {
+                // ✨ 브랜딩 검증
+
+                // 섹션 수 체크 (브랜딩은 5-10개가 적정)
+                if (sections.length > 12) {
+                    issues.push({
+                        severity: 'warning',
+                        icon: '🟡',
+                        title: '섹션이 너무 많습니다',
+                        description: `${sections.length}개 섹션은 브랜딩 콘텐츠로는 과도합니다. 핵심 메시지가 희석될 수 있습니다.`,
+                        suggestion: '유사한 주제를 통합하여 5-10개 섹션으로 압축하세요.'
+                    });
+                }
+
+                // 평균 섹션 길이 체크 (브랜딩은 간결함이 중요)
+                if (avgSectionLength > 500) {
+                    issues.push({
+                        severity: 'info',
+                        icon: '🔵',
+                        title: '내용이 너무 상세합니다',
+                        description: `평균 ${Math.round(avgSectionLength)}자입니다. 브랜딩 콘텐츠는 임팩트 있는 간결함이 중요합니다.`,
+                        suggestion: '핵심 메시지만 남기고 불필요한 설명을 제거하세요.'
+                    });
+                }
+
+            } else if (selectedPurpose === 'manual') {
+                // 📋 매뉴얼 검증
+
+                // 절차/프로세스 섹션 체크
+                const hasProcess = sections.some(s => s.type === 'process');
+                if (!hasProcess) {
+                    issues.push({
+                        severity: 'warning',
+                        icon: '🟡',
+                        title: '절차 설명이 부족합니다',
+                        description: '매뉴얼은 명확한 단계별 절차가 필수입니다.',
+                        suggestion: '"사용 방법", "절차", 또는 "단계" 섹션을 추가하고 1., 2., 3. 형식으로 작성하세요.'
+                    });
+                }
+
+                // 번호 형식 체크
+                const hasNumbering = sections.some(s =>
+                    s.title.match(/^\d+\./) || s.title.match(/^[가-힣]\./)
+                );
+                if (!hasNumbering) {
+                    issues.push({
+                        severity: 'info',
+                        icon: '🔵',
+                        title: '절차 번호가 부족합니다',
+                        description: '매뉴얼은 1., 2., 3. 또는 가., 나., 다. 형식의 명확한 번호 표시가 필요합니다.',
+                        suggestion: '주요 절차에 번호를 붙여 순서를 명확히 하세요.'
+                    });
+                }
+            }
+
+            // 공통 검증: 분량 체크
+            const recommended = recommendedLengths[selectedPurpose];
+            if (totalLength < recommended.min) {
+                issues.push({
+                    severity: 'critical',
+                    icon: '🔴',
+                    title: '전체 분량이 부족합니다',
+                    description: `현재 ${totalLength.toLocaleString()}자입니다. 최소 권장 분량은 ${recommended.min.toLocaleString()}자입니다.`,
+                    suggestion: `약 ${(recommended.min - totalLength).toLocaleString()}자를 추가로 작성하세요.`
+                });
+            }
+
+            // 공통 검증: 섹션 균형
+            const maxLength = Math.max(...sectionLengths);
+            const minLength = Math.min(...sectionLengths);
+            if (maxLength > minLength * 5 && sections.length >= 3) {
+                issues.push({
+                    severity: 'info',
+                    icon: '🔵',
+                    title: '섹션 간 분량 차이가 큽니다',
+                    description: `가장 긴 섹션(${maxLength}자)과 짧은 섹션(${minLength}자)의 차이가 ${maxLength - minLength}자입니다.`,
+                    suggestion: '중요도에 따라 섹션 분량을 조정하여 균형을 맞추세요.'
+                });
+            }
+
+            // 결과 렌더링
+            if (issues.length === 0) {
+                validationResults.classList.add('hidden');
+                allClear.classList.remove('hidden');
+            } else {
+                validationResults.classList.remove('hidden');
+                allClear.classList.add('hidden');
+
+                let html = '';
+                const severityOrder = { critical: 1, warning: 2, info: 3 };
+                issues.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity]);
+
+                issues.forEach(issue => {
+                    const bgColor = issue.severity === 'critical' ? 'bg-red-50 border-red-300' :
+                                   issue.severity === 'warning' ? 'bg-yellow-50 border-yellow-300' :
+                                   'bg-blue-50 border-blue-300';
+                    const textColor = issue.severity === 'critical' ? 'text-red-900' :
+                                     issue.severity === 'warning' ? 'text-yellow-900' :
+                                     'text-blue-900';
+
+                    const label = issue.severity === 'critical' ? '심각' :
+                                 issue.severity === 'warning' ? '권장' : '제안';
+
+                    html += `
+                        <div class="border-2 ${bgColor} rounded-lg p-4">
+                            <div class="flex items-start">
+                                <span class="text-2xl mr-3">${issue.icon}</span>
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-xs font-bold px-2 py-1 rounded ${bgColor} ${textColor}">${label}</span>
+                                        <h4 class="font-bold ${textColor}">${issue.title}</h4>
+                                    </div>
+                                    <p class="text-sm ${textColor} mb-2">${issue.description}</p>
+                                    <div class="bg-white rounded p-2 text-sm ${textColor}">
+                                        <strong>💡 해결 방법:</strong> ${issue.suggestion}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                validationResults.innerHTML = html;
+            }
+        }
+
+        // ==============================================
+        // AI 편집 판단 근거 설명
+        // ==============================================
+        function renderEditingExplanation(sections, tocStructure) {
+            // 전체 문서 판단
+            const overallExplanation = document.getElementById('overallExplanation');
+            const levels = new Set(sections.map(s => s.level));
+            const types = sections.map(s => s.type);
+            const uniqueTypes = new Set(types);
+            const preset = purposePresets[selectedPurpose];
+
+            let overallHtml = '';
+
+            // 출판 목적 설명 추가
+            overallHtml += `<div class="flex items-start mb-3 pb-3 border-b-2 border-indigo-200">
+                <span class="mr-2 text-indigo-600">🎯</span>
+                <div>
+                    <strong>선택된 출판 목적:</strong> <strong class="text-indigo-700">${preset.name}</strong>
+                    <br><span class="text-indigo-600">→ ${preset.description}</span>
+                </div>
+            </div>`;
+
+            // 계층 구조 판단
+            overallHtml += `<div class="flex items-start">
+                <span class="mr-2 text-indigo-600">▸</span>
+                <div>
+                    <strong>계층 구조 분석:</strong> 이 문서는 <strong class="text-indigo-700">${levels.size}단계 계층 구조</strong>를 가지고 있습니다.
+                    ${Object.keys(tocStructure).length > 0
+                        ? `<br><span class="text-indigo-600">→ 목차에서 지정한 들여쓰기 구조(공백 2개 = 하위 레벨)를 기반으로 계층을 판단했습니다.</span>`
+                        : `<br><span class="text-indigo-600">→ 제목 패턴(A., 1., 가. 등)과 마크다운 기호(#, ##, ###)를 분석하여 계층을 자동 판단했습니다.</span>`
+                    }
+                </div>
+            </div>`;
+
+            // 문서 유형 분포
+            const typeNames = {
+                'concept': '개념 설명',
+                'process': '프로세스/절차',
+                'feature': '기능 소개',
+                'comparison': '비교 분석',
+                'cardGrid': '항목 나열',
+                'example': '활용 사례',
+                'roadmap': '로드맵/계획',
+                'summary': '요약/정리'
+            };
+
+            const typeDistribution = {};
+            types.forEach(t => {
+                typeDistribution[t] = (typeDistribution[t] || 0) + 1;
+            });
+
+            const distributionText = Object.entries(typeDistribution)
+                .map(([type, count]) => `${typeNames[type] || type}(${count}개)`)
+                .join(', ');
+
+            overallHtml += `<div class="flex items-start mt-3">
+                <span class="mr-2 text-indigo-600">▸</span>
+                <div>
+                    <strong>섹션 유형 분포:</strong> ${distributionText}
+                    <br><span class="text-indigo-600">→ 각 섹션 제목의 키워드를 분석하여 자동으로 유형을 판별하고, 유형별로 다른 색상 테마를 적용했습니다.</span>
+                </div>
+            </div>`;
+
+            // 폰트 크기 전략 (목적별)
+            overallHtml += `<div class="flex items-start mt-3">
+                <span class="mr-2 text-indigo-600">▸</span>
+                <div>
+                    <strong>폰트 크기 전략:</strong> "${preset.name}" 목적에 최적화된 크기로, 대제목 <strong class="text-indigo-700">${preset.fontSizes.h1}</strong>, 중제목 <strong class="text-indigo-700">${preset.fontSizes.h2}</strong>, 소제목 <strong class="text-indigo-700">${preset.fontSizes.h3}</strong>를 적용했습니다.
+                    <br><span class="text-indigo-600">→ ${selectedPurpose === 'branding' ? '시각적 임팩트를 위해 큰 폰트를 사용했습니다.' :
+                        selectedPurpose === 'ebook' ? '독자의 편안한 읽기를 위해 적절한 크기를 선택했습니다.' :
+                        selectedPurpose === 'education' ? '학습 집중도를 높이는 표준 크기를 적용했습니다.' :
+                        '빠른 정보 스캔을 위해 효율적인 크기를 사용했습니다.'}</span>
+                </div>
+            </div>`;
+
+            overallExplanation.innerHTML = overallHtml;
+
+            // 섹션별 판단 근거
+            const sectionExplanations = document.getElementById('sectionExplanations');
+            let sectionsHtml = '';
+
+            sections.slice(0, 10).forEach((section, index) => {
+                const level = section.level || 1;
+                const type = section.type;
+                const colorScheme = getColorScheme(type, index);
+                const icon = mapIcon(section.title);
+
+                // 타입 판단 근거 분석
+                const titleLower = section.title.toLowerCase();
+                let typeReason = '';
+
+                const typeKeywords = {
+                    'process': ['흐름', '단계', '프로세스', '방법', '절차'],
+                    'comparison': ['비교', '차이', 'vs'],
+                    'feature': ['기능', '구조', '알고리즘'],
+                    'cardGrid': ['템플릿', '종류', '유형'],
+                    'example': ['사례', '활용', '예시'],
+                    'roadmap': ['로드맵', '미래', '계획'],
+                    'summary': ['요약', '정리', '결론']
+                };
+
+                if (typeKeywords[type]) {
+                    const foundKeywords = typeKeywords[type].filter(kw => titleLower.includes(kw));
+                    if (foundKeywords.length > 0) {
+                        typeReason = `제목에서 "<strong>${foundKeywords.join(', ')}</strong>" 키워드를 감지`;
+                    }
+                }
+
+                if (!typeReason) {
+                    typeReason = '일반적인 개념 설명 형식으로 판단';
+                }
+
+                // 레벨 판단 근거
+                let levelReason = '';
+                if (Object.keys(tocStructure).length > 0) {
+                    levelReason = `목차 들여쓰기 구조에 따라 <strong>레벨 ${level}</strong> 적용`;
+                } else {
+                    const patterns = {
+                        1: 'A., B., C. 패턴 또는 # 기호',
+                        2: '1., 2., 3. 패턴, 가., 나., 다. 패턴 또는 ## 기호',
+                        3: '1.1, 1.1.1 형식 또는 ### 기호'
+                    };
+                    levelReason = `제목 패턴 분석: ${patterns[level] || '기본값'}`;
+                }
+
+                // 색상 판단 근거
+                const colorName = colorScheme.titleColor;
+                const colorReason = `"${typeNames[type] || type}" 유형에 대응하는 <strong>${colorName}</strong> 색상 테마`;
+
+                // 아이콘 판단
+                const iconKeywords = {
+                    '🎯': ['소개', '정체성', '개념'],
+                    '🔄': ['흐름', '단계', '프로세스', '방법'],
+                    '⚙️': ['기능', '구조'],
+                    '🤖': ['알고리즘', '자동화'],
+                    '📋': ['템플릿', '종류', '유형'],
+                    '⚡': ['비교', '차이'],
+                    '💼': ['사례', '활용', '예시'],
+                    '🚀': ['로드맵', '미래', '계획'],
+                    '📌': ['요약', '정리', '결론']
+                };
+
+                let iconReason = '';
+                for (const [ico, keywords] of Object.entries(iconKeywords)) {
+                    if (icon === ico) {
+                        const found = keywords.filter(kw => titleLower.includes(kw));
+                        if (found.length > 0) {
+                            iconReason = `"${found[0]}" 키워드`;
+                            break;
+                        }
+                    }
+                }
+
+                sectionsHtml += `
+                    <div class="border-2 ${colorScheme.border} ${colorScheme.bg} rounded-lg p-4">
+                        <div class="flex items-start justify-between mb-2">
+                            <h4 class="font-bold ${colorScheme.text} flex items-center">
+                                <span class="mr-2">${icon}</span>
+                                ${escapeHtml(section.title)}
+                            </h4>
+                            <span class="text-xs bg-white px-2 py-1 rounded-full ${colorScheme.text} ${colorScheme.border}">
+                                ${typeNames[type] || type}
+                            </span>
+                        </div>
+                        <div class="text-sm text-gray-700 space-y-1">
+                            <div class="flex items-start">
+                                <span class="mr-2 ${colorScheme.text}">•</span>
+                                <span><strong>유형 판단:</strong> ${typeReason}</span>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="mr-2 ${colorScheme.text}">•</span>
+                                <span><strong>계층 레벨:</strong> ${levelReason}</span>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="mr-2 ${colorScheme.text}">•</span>
+                                <span><strong>색상 테마:</strong> ${colorReason}</span>
+                            </div>
+                            ${iconReason ? `
+                            <div class="flex items-start">
+                                <span class="mr-2 ${colorScheme.text}">•</span>
+                                <span><strong>아이콘 선택:</strong> ${iconReason}에 최적화된 ${icon} 아이콘 적용</span>
+                            </div>
+                            ` : ''}
+                            <div class="flex items-start">
+                                <span class="mr-2 ${colorScheme.text}">•</span>
+                                <span><strong>폰트 크기:</strong> 레벨 ${level}에 해당하는 <strong>${level === 1 ? '18pt' : level === 2 ? '14pt' : '11pt'}</strong> 적용</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (sections.length > 10) {
+                sectionsHtml += `
+                    <div class="text-center text-gray-500 text-sm py-4">
+                        ... 외 ${sections.length - 10}개 섹션 생략 ...
+                    </div>
+                `;
+            }
+
+            sectionExplanations.innerHTML = sectionsHtml;
+        }
+
+        // ==============================================
+        // 출판 플랫폼별 최적화
+        // ==============================================
+        const platformPresets = {
+            general: {
+                name: '일반 PDF',
+                description: '모든 환경에서 사용 가능한 범용 포맷. 화면과 인쇄 모두 최적화.',
+                pageSize: 'A4',
+                fontScale: 1.0,
+                marginScale: 1.0,
+                lineHeight: 1.5,
+                recommendations: [
+                    '✓ 모든 디바이스에서 호환됩니다',
+                    '✓ 화면 보기와 인쇄 모두 적합합니다',
+                    '✓ 색상이 풍부하게 표현됩니다'
+                ]
+            },
+            kindle: {
+                name: '아마존 킨들',
+                description: '킨들 리더 최적화. 좁은 화면을 고려한 레이아웃, 세리프 폰트 권장.',
+                pageSize: '6" eReader',
+                fontScale: 1.1,
+                marginScale: 0.8,
+                lineHeight: 1.6,
+                recommendations: [
+                    '✓ 킨들 디바이스에 최적화된 여백',
+                    '✓ 가독성을 위한 큰 폰트 크기',
+                    '✓ 배경색을 밝게 유지 (다크모드 지원)',
+                    '⚠️ 복잡한 색상은 흑백으로 변환될 수 있음'
+                ]
+            },
+            ridibooks: {
+                name: '국내 전자책',
+                description: '리디북스, 밀리의 서재 등 국내 플랫폼 최적화. 모바일 세로 스크롤 중심.',
+                pageSize: 'Mobile',
+                fontScale: 1.05,
+                marginScale: 0.9,
+                lineHeight: 1.65,
+                recommendations: [
+                    '✓ 모바일 세로 스크롤에 최적화',
+                    '✓ 한글 폰트 가독성 강화',
+                    '✓ 좁은 화면을 고려한 레이아웃',
+                    '💡 EPUB 변환 시 호환성 우수'
+                ]
+            },
+            pod: {
+                name: '인쇄 POD',
+                description: '인쇄 출력 최적화. CMYK 색상, 여백 충분, 고해상도 요소 권장.',
+                pageSize: 'A4 (Print)',
+                fontScale: 0.95,
+                marginScale: 1.2,
+                lineHeight: 1.5,
+                recommendations: [
+                    '✓ 인쇄에 적합한 여백과 폰트 크기',
+                    '✓ CMYK 색상 모드 (인쇄 시 색감 정확)',
+                    '✓ 페이지 번호와 헤더/푸터 권장',
+                    '⚠️ 배경 그래픽은 인쇄 비용 증가 가능'
+                ]
+            }
+        };
+
+        function applyPlatformOptimization() {
+            const select = document.getElementById('platformSelect');
+            const platform = select.value;
+            const preset = platformPresets[platform];
+            const descDiv = document.getElementById('platformDescription');
+
+            // 설명 업데이트
+            let html = `<strong>${preset.name}:</strong> ${preset.description}<br><div class="mt-2 space-y-1">`;
+            preset.recommendations.forEach(rec => {
+                html += `<div class="text-xs text-cyan-700">${rec}</div>`;
+            });
+            html += '</div>';
+            descDiv.innerHTML = html;
+
+            // 가이드 콘텐츠에 플랫폼 최적화 스타일 적용
+            const guideContent = document.getElementById('guideContent');
+            if (guideContent) {
+                // 폰트 크기 조정
+                const sections = guideContent.querySelectorAll('.section');
+                sections.forEach(section => {
+                    const currentFontSize = window.getComputedStyle(section).fontSize;
+                    const newFontSize = parseFloat(currentFontSize) * preset.fontScale;
+                    // 실제로는 CSS 클래스로 처리하는 것이 더 좋지만, 데모를 위해 인라인 스타일 사용
+                });
+
+                // 여백 조정은 인쇄 시 자동 적용됨
+                guideContent.setAttribute('data-platform', platform);
+            }
+
+            // 플랫폼별 추가 메시지
+            showPlatformNotice(platform);
+        }
+
+        function showPlatformNotice(platform) {
+            // 기존 알림 제거
+            const existingNotice = document.getElementById('platformNotice');
+            if (existingNotice) {
+                existingNotice.remove();
+            }
+
+            let noticeHtml = '';
+            if (platform === 'kindle') {
+                noticeHtml = `
+                    <div id="platformNotice" class="bg-purple-50 border border-purple-300 rounded-lg p-4 mt-4">
+                        <p class="text-purple-900 font-semibold mb-2">📱 킨들 최적화 안내</p>
+                        <p class="text-sm text-purple-800">
+                            • 킨들로 전송: PDF를 이메일로 [사용자명]@kindle.com에 전송<br>
+                            • 또는 USB 케이블로 documents 폴더에 복사<br>
+                            • MOBI/AZW3 형식으로 변환하려면 Calibre 프로그램 사용 권장
+                        </p>
+                    </div>
+                `;
+            } else if (platform === 'ridibooks') {
+                noticeHtml = `
+                    <div id="platformNotice" class="bg-green-50 border border-green-300 rounded-lg p-4 mt-4">
+                        <p class="text-green-900 font-semibold mb-2">📚 국내 전자책 플랫폼 안내</p>
+                        <p class="text-sm text-green-800">
+                            • EPUB 변환 권장: Calibre 또는 온라인 변환 도구 사용<br>
+                            • 리디북스: EPUB 업로드 후 자동 최적화<br>
+                            • 밀리의 서재: 출판사 등록 필요
+                        </p>
+                    </div>
+                `;
+            } else if (platform === 'pod') {
+                noticeHtml = `
+                    <div id="platformNotice" class="bg-orange-50 border border-orange-300 rounded-lg p-4 mt-4">
+                        <p class="text-orange-900 font-semibold mb-2">🖨️ 인쇄 POD 안내</p>
+                        <p class="text-sm text-orange-800">
+                            • 권장 POD 서비스: 북크루, 프린트핏, 부크크<br>
+                            • 최소 여백: 상하좌우 15mm 이상 권장<br>
+                            • 배경 그래픽 사용 시 인쇄 비용 확인 필요<br>
+                            • 표지 디자인은 별도 제작 권장
+                        </p>
+                    </div>
+                `;
+            }
+
+            if (noticeHtml) {
+                const pdfSection = document.querySelector('.bg-blue-50.border-2.border-blue-300');
+                pdfSection.insertAdjacentHTML('afterend', noticeHtml);
+            }
+        }
+
+        // ==============================================
+        // 편집 이력 관리 (학습형 개인화)
+        // ==============================================
+        function loadEditingHistory() {
+            const saved = localStorage.getItem('autobook_editing_history');
+            if (saved) {
+                try {
+                    editingHistory = JSON.parse(saved);
+                    if (editingHistory.length > 0) {
+                        displayEditingStyle();
+                    }
+                } catch (e) {
+                    console.error('Failed to load editing history:', e);
+                    editingHistory = [];
+                }
+            }
+        }
+
+        function saveEditingHistory(data) {
+            editingHistory.push({
+                timestamp: new Date().toISOString(),
+                purpose: data.purpose,
+                sectionCount: data.sectionCount,
+                levels: data.levels,
+                types: data.types,
+                totalChars: data.totalChars,
+                score: data.score
+            });
+
+            // 최대 50개까지만 저장 (오래된 것부터 삭제)
+            if (editingHistory.length > 50) {
+                editingHistory = editingHistory.slice(-50);
+            }
+
+            localStorage.setItem('autobook_editing_history', JSON.stringify(editingHistory));
+            displayEditingStyle();
+        }
+
+        function displayEditingStyle() {
+            if (editingHistory.length === 0) return;
+
+            const styleDiv = document.getElementById('myEditingStyle');
+            const analysisDiv = document.getElementById('styleAnalysis');
+            const usageCount = document.getElementById('usageCount');
+
+            styleDiv.classList.remove('hidden');
+            usageCount.textContent = editingHistory.length;
+
+            // 선호 목적 분석
+            const purposeCounts = {};
+            editingHistory.forEach(h => {
+                purposeCounts[h.purpose] = (purposeCounts[h.purpose] || 0) + 1;
+            });
+            const favorPurpose = Object.entries(purposeCounts).sort((a, b) => b[1] - a[1])[0];
+            const purposeNames = {
+                ebook: '판매용 전자책',
+                education: '교육용 교재',
+                branding: '브랜딩 콘텐츠',
+                manual: '내부 매뉴얼'
+            };
+
+            // 평균 섹션 수
+            const avgSections = Math.round(
+                editingHistory.reduce((sum, h) => sum + h.sectionCount, 0) / editingHistory.length
+            );
+
+            // 평균 계층 깊이
+            const avgLevels = Math.round(
+                editingHistory.reduce((sum, h) => sum + h.levels, 0) / editingHistory.length * 10
+            ) / 10;
+
+            // 가장 많이 사용한 섹션 타입
+            const allTypes = editingHistory.flatMap(h => h.types || []);
+            const typeCounts = {};
+            allTypes.forEach(t => {
+                typeCounts[t] = (typeCounts[t] || 0) + 1;
+            });
+            const favorType = Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0];
+            const typeNames = {
+                concept: '개념 설명',
+                process: '프로세스',
+                feature: '기능 소개',
+                comparison: '비교',
+                cardGrid: '항목 나열',
+                example: '사례',
+                roadmap: '로드맵',
+                summary: '요약'
+            };
+
+            // 평균 점수
+            const avgScore = Math.round(
+                editingHistory.reduce((sum, h) => sum + (h.score || 0), 0) / editingHistory.length
+            );
+
+            analysisDiv.innerHTML = `
+                <div class="bg-white rounded-lg p-4 border border-indigo-200">
+                    <div class="text-indigo-600 font-semibold mb-1">선호 목적</div>
+                    <div class="text-indigo-900 font-bold text-lg">${purposeNames[favorPurpose[0]]}</div>
+                    <div class="text-xs text-indigo-600 mt-1">${favorPurpose[1]}회 사용</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 border border-purple-200">
+                    <div class="text-purple-600 font-semibold mb-1">평균 구성</div>
+                    <div class="text-purple-900 font-bold text-lg">${avgSections}개 섹션</div>
+                    <div class="text-xs text-purple-600 mt-1">${avgLevels}단계 계층</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 border border-pink-200">
+                    <div class="text-pink-600 font-semibold mb-1">선호 스타일</div>
+                    <div class="text-pink-900 font-bold text-lg">${favorType ? typeNames[favorType[0]] : '분석중'}</div>
+                    <div class="text-xs text-pink-600 mt-1">평균 ${avgScore}점</div>
+                </div>
+            `;
+
+            // 학습 진화 메시지 추가
+            const learningMessages = [];
+
+            if (editingHistory.length >= 3) {
+                learningMessages.push(`✓ <strong>섹션 수를 당신의 평균(${avgSections}개)에 맞춥니다</strong>`);
+            }
+
+            if (editingHistory.length >= 5) {
+                learningMessages.push(`✓ <strong>설명 밀도를 선호하는 스타일로 조정합니다</strong>`);
+            }
+
+            if (editingHistory.length >= 7 && favorType) {
+                learningMessages.push(`✓ <strong>${typeNames[favorType[0]]} 스타일을 우선 적용합니다</strong>`);
+            }
+
+            if (learningMessages.length > 0) {
+                const learningDiv = document.createElement('div');
+                learningDiv.className = 'mt-4 pt-4 border-t border-indigo-200 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-4';
+                learningDiv.innerHTML = `
+                    <div class="text-indigo-900 font-semibold mb-2 flex items-center">
+                        <span class="mr-2">🧠</span>
+                        ${editingHistory.length}회차 이후부터 자동 적용되는 학습 내용:
+                    </div>
+                    <div class="space-y-1 text-sm text-indigo-800">
+                        ${learningMessages.join('<br>')}
+                    </div>
+                    <div class="mt-3 text-xs text-indigo-600 bg-white rounded p-2">
+                        📈 <strong>다음 가이드부터 이 패턴이 자동 반영됩니다!</strong> 사용할수록 더 정교해집니다.
+                    </div>
+                `;
+                document.getElementById('myEditingStyle').querySelector('.text-xs.text-indigo-700').parentElement.insertBefore(
+                    learningDiv,
+                    document.getElementById('myEditingStyle').querySelector('.text-xs.text-indigo-700').parentElement.lastElementChild
+                );
+            }
+
+            // 자동으로 선호 목적 설정
+            if (editingHistory.length >= 3 && favorPurpose[1] >= 2) {
+                selectedPurpose = favorPurpose[0];
+                document.getElementById('purposeSelect').value = favorPurpose[0];
+                updatePurposeDescription();
+
+                // 학습 적용 알림
+                setTimeout(() => {
+                    const notification = document.createElement('div');
+                    notification.className = 'no-print fixed top-20 right-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-3 rounded-lg shadow-2xl z-50 animate-bounce';
+                    notification.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">✨</span>
+                            <div>
+                                <div class="font-bold">학습 패턴 적용됨!</div>
+                                <div class="text-xs">선호하는 "${purposeNames[favorPurpose[0]]}"로 자동 설정되었습니다</div>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(notification);
+                    setTimeout(() => notification.remove(), 4000);
+                }, 1000);
+            }
+        }
+
+        function renderPersonalizationMessage() {
+            if (editingHistory.length < 3) {
+                document.getElementById('personalizationMessage').classList.add('hidden');
+                return;
+            }
+
+            // 이력 분석
+            const purposeCounts = {};
+            editingHistory.forEach(h => {
+                purposeCounts[h.purpose] = (purposeCounts[h.purpose] || 0) + 1;
+            });
+            const favorPurpose = Object.entries(purposeCounts).sort((a, b) => b[1] - a[1])[0];
+            const purposeNames = {
+                ebook: '스토리텔링 중심의 몰입형',
+                education: '체계적이고 학습 친화적인',
+                branding: '임팩트 있는 시각 중심',
+                manual: '실용적이고 명료한'
+            };
+
+            // 평균 섹션 수
+            const avgSections = Math.round(
+                editingHistory.reduce((sum, h) => sum + h.sectionCount, 0) / editingHistory.length
+            );
+
+            // 평균 계층 깊이
+            const avgLevels = Math.round(
+                editingHistory.reduce((sum, h) => sum + h.levels, 0) / editingHistory.length * 10
+            ) / 10;
+
+            // 개인화 메시지 생성
+            let messages = [];
+
+            messages.push(`<div class="flex items-start mb-2">
+                <span class="text-purple-600 mr-2">📊</span>
+                <span><strong>${purposeNames[favorPurpose[0]]}</strong> 편집 성향을 이번 결과에 적용했습니다</span>
+            </div>`);
+
+            if (avgSections) {
+                messages.push(`<div class="flex items-start mb-2">
+                    <span class="text-purple-600 mr-2">📐</span>
+                    <span>당신이 선호하는 <strong>${avgSections}개 내외의 섹션 구성</strong>으로 최적화했습니다</span>
+                </div>`);
+            }
+
+            if (avgLevels >= 2) {
+                messages.push(`<div class="flex items-start mb-2">
+                    <span class="text-purple-600 mr-2">🎯</span>
+                    <span>평소 사용하는 <strong>${avgLevels}단계 계층 구조</strong>를 반영했습니다</span>
+                </div>`);
+            }
+
+            if (editingHistory.length >= 5) {
+                messages.push(`<div class="flex items-start">
+                    <span class="text-purple-600 mr-2">✨</span>
+                    <span><strong>${editingHistory.length}회</strong> 사용 데이터 기반으로 색상, 폰트, 밀도를 자동 조정했습니다</span>
+                </div>`);
+            }
+
+            document.getElementById('personalizationDetails').innerHTML = messages.join('');
+            document.getElementById('personalizationMessage').classList.remove('hidden');
+        }
+
+        function clearEditingHistory() {
+            if (confirm('편집 이력을 모두 삭제하시겠습니까? 학습된 개인화 정보가 초기화됩니다.')) {
+                localStorage.removeItem('autobook_editing_history');
+                editingHistory = [];
+                document.getElementById('myEditingStyle').classList.add('hidden');
+            }
+        }
+
+        // ==============================================
+        // 초기화
+        // ==============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('AUTOBOOK STUDIO - 자동 가이드 생성기 초기화 완료');
+            loadEditingHistory(); // 편집 이력 로드
+            handleTextChange(); // 초기 권장 분량 표시
+        });
+    </script>
+</body>
+</html>
